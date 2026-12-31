@@ -942,6 +942,35 @@
         this.applyElementMix();
       }
     }
+
+    stopAllAudio() {
+      this.soundtrackEnabled = false;
+      this.stopSfxLoop();
+      if (this.suspendTimerId !== null) {
+        clearTimeout(this.suspendTimerId);
+        this.suspendTimerId = null;
+      }
+      ELEMENT_NAMES.forEach((name) => {
+        const custom = this.customTracks[name];
+        if (custom && custom.audio) {
+          try {
+            custom.audio.pause();
+          } catch (_) {}
+        }
+      });
+      if (this.soundtrackMaster && this.ctx) {
+        try {
+          const now = this.ctx.currentTime;
+          this.soundtrackMaster.gain.cancelScheduledValues(now);
+          this.soundtrackMaster.gain.setValueAtTime(0.0001, now);
+        } catch (_) {}
+      }
+      if (this.ctx) {
+        try {
+          this.ctx.suspend().catch(() => {});
+        } catch (_) {}
+      }
+    }
   }
 
   window.ElementalAudio = new ElementalAudioEngine();

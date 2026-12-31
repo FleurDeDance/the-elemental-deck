@@ -2584,6 +2584,30 @@
     dom.drawBtn.classList.remove('is-pressed');
   });
 
+  function stopAllMediaAndTimers() {
+    cancelSpeech();
+    setTimerRunning(false);
+    state.soundtrackEnabled = false;
+    if (AudioEngine && typeof AudioEngine.stopAllAudio === 'function') {
+      AudioEngine.stopAllAudio();
+    }
+    renderStudioStripUI();
+    if (wakeLockSentinel) {
+      try {
+        wakeLockSentinel.release().catch(() => {});
+      } catch (_) {}
+      wakeLockSentinel = null;
+    }
+  }
+
+  window.addEventListener('pagehide', stopAllMediaAndTimers);
+  window.addEventListener('beforeunload', stopAllMediaAndTimers);
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'fddStopAudio') {
+      stopAllMediaAndTimers();
+    }
+  });
+
   // --------------------------------------------------------------------------
   // 15. PWA Service Worker Registration
   // --------------------------------------------------------------------------
