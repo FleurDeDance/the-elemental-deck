@@ -1,0 +1,1981 @@
+/* ==========================================================================
+   The Elemental Deck — Main Application Engine (app.js)
+   All Studio Controls directly on the page (Studio Strip + Saved Combos + Deck Filter)
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'elemental-deck-studio-prefs-v2';
+  const SAVED_COMBOS_KEY = 'elemental-deck-saved-combos-v1';
+  const AudioEngine = window.ElementalAudio;
+
+  // --------------------------------------------------------------------------
+  // 1. Embedded Prompt Database
+  // --------------------------------------------------------------------------
+  const PROMPT_DB = {
+    elements: [
+      {
+        name: 'Earth',
+        color: '#c86d44',
+        cue: 'Heavy • Grounded • Bound',
+        imagery: 'Push into the floor'
+      },
+      {
+        name: 'Water',
+        color: '#2b7a8c',
+        cue: 'Flowing • Continuous • Curved',
+        imagery: 'Melt the joints'
+      },
+      {
+        name: 'Fire',
+        color: '#d94e36',
+        cue: 'Sudden • Sharp • Explosive',
+        imagery: 'Sparks & quick rebounds'
+      },
+      {
+        name: 'Air',
+        color: '#8db9d1',
+        cue: 'Light • Buoyant • Suspended',
+        imagery: 'Float & hover'
+      },
+      {
+        name: 'Aether',
+        color: '#7a68a6',
+        cue: 'Expansive • Still • Perimeter',
+        imagery: 'Move the space around you'
+      }
+    ],
+    bodyCenters: [
+      'Ribs',
+      'Pelvis',
+      'Sternum',
+      'Shoulders',
+      'Wrists',
+      'Elbows',
+      'Crown of Head',
+      'Knees',
+      'Ankles / Feet',
+      'Shoulder Blades',
+      'Lower Back',
+      'Full Body'
+    ],
+    dynamics: [
+      'Sustained',
+      'Sudden',
+      'Decelerating',
+      'Accelerating',
+      'Suspended',
+      'Pulse / Bounce',
+      'Stillness',
+      'Slow Motion'
+    ],
+    wildcards: [
+      { text: 'No straight lines', scope: 'solo' },
+      { text: 'Floor-bound (one point stays connected)', scope: 'solo' },
+      { text: 'Eyes closed', scope: 'solo' },
+      { text: 'Mirror image (for partners)', scope: 'partner' },
+      { text: 'Travel across the room', scope: 'solo' },
+      { text: 'Stay inside a 3-foot square', scope: 'solo' },
+      { text: 'Reverse your last move', scope: 'solo' },
+      { text: 'Zero arm styling', scope: 'solo' },
+      { text: 'Keep one point of contact', scope: 'partner' },
+      { text: 'No hands allowed', scope: 'partner' },
+      { text: 'Counterbalance / shared weight', scope: 'partner' },
+      { text: 'Shadow (1 beat behind)', scope: 'partner' },
+      { text: 'Trade initiation every shift', scope: 'partner' },
+      { text: 'Stay connected without touching', scope: 'partner' },
+      { text: 'Opposite levels (high vs. low)', scope: 'partner' }
+    ],
+    connections: [
+      'Eye Contact Only',
+      'One-Hand Frame',
+      'Palm-to-Palm',
+      'Back-to-Back',
+      'Shoulder Connection',
+      'Shared Weight / Counterbalance',
+      'No Touch (Magnetic)',
+      'Shadow (Follow Space)',
+      'Forearm / Wrist Contact',
+      'Swap Lead / Follow'
+    ]
+  };
+
+  const ELEMENT_SVGS = {
+    Earth: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+      <polygon points="16,22 84,22 50,82"/>
+      <line x1="28" y1="62" x2="72" y2="62"/>
+    </svg>`,
+    Water: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+      <path d="M12 36 C24 24, 38 24, 50 36 C62 48, 76 48, 88 36"/>
+      <path d="M12 56 C24 44, 38 44, 50 56 C62 68, 76 68, 88 56"/>
+      <path d="M18 76 C30 66, 42 66, 50 74 C58 82, 70 82, 82 74"/>
+    </svg>`,
+    Fire: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+      <polygon points="50,14 86,80 14,80"/>
+      <polygon points="50,38 69,72 31,72"/>
+    </svg>`,
+    Air: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+      <polygon points="50,18 84,78 16,78"/>
+      <line x1="24" y1="42" x2="76" y2="42"/>
+    </svg>`,
+    Aether: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">
+      <circle cx="50" cy="50" r="36"/>
+      <circle cx="50" cy="50" r="21" stroke-dasharray="6 6"/>
+      <circle cx="50" cy="50" r="5" fill="currentColor"/>
+    </svg>`
+  };
+
+  // --------------------------------------------------------------------------
+  // 2. Persistence & State
+  // --------------------------------------------------------------------------
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  const savedPrefs = loadJson(STORAGE_KEY, {});
+  const savedCombosInit = loadJson(SAVED_COMBOS_KEY, []);
+
+  const state = {
+    mode: 'single', // 'single' | 'fusion' | 'partner'
+    timerEnabled: false,
+    timerRunning: false,
+    durationMode: '30',
+    bpm: savedPrefs.bpm || 96,
+    audioEnabled: savedPrefs.audioEnabled ?? true,
+    soundtrackEnabled: false,
+    soundtrackVolume: savedPrefs.soundtrackVolume ?? 0.55,
+    wildcardEnabled: false,
+    mirrorMode: false,
+
+    prefs: {
+      evolveMode: savedPrefs.evolveMode ?? false,
+      voiceEnabled: savedPrefs.voiceEnabled ?? false,
+      warningEnabled: savedPrefs.warningEnabled ?? true,
+      tapStageEnabled: savedPrefs.tapStageEnabled ?? true,
+      partnerConnectionEnabled: savedPrefs.partnerConnectionEnabled ?? true,
+      wildcardScope: savedPrefs.wildcardScope === 'all' ? 'all' : 'solo'
+    },
+
+    excluded: {
+      elements: new Set(savedPrefs.excluded?.elements || []),
+      bodyCenters: new Set(savedPrefs.excluded?.bodyCenters || []),
+      dynamics: new Set(savedPrefs.excluded?.dynamics || []),
+      wildcards: new Set(savedPrefs.excluded?.wildcards || []),
+      connections: new Set(savedPrefs.excluded?.connections || [])
+    },
+
+    current: {
+      element: 0,
+      elementUpper: 3,
+      elementLower: 0,
+      bodyCenter: 0,
+      dynamic: 0,
+      wildcard: 0,
+      connection: 2
+    },
+
+    locks: {
+      element: false,
+      elementUpper: false,
+      elementLower: false,
+      bodyCenter: false,
+      dynamic: false,
+      wildcard: false,
+      connection: false
+    },
+
+    bags: {
+      elements: [],
+      bodyCenters: [],
+      dynamics: [],
+      wildcards: [],
+      connections: [],
+      evolveSlots: []
+    },
+
+    history: [],
+    savedCombos: Array.isArray(savedCombosInit) ? savedCombosInit : [],
+
+    arc: {
+      active: false,
+      elementIndex: 0,
+      subStep: 0
+    },
+
+    timer: {
+      totalMs: 30000,
+      remainingMs: 30000,
+      lastTickTime: null,
+      rafId: null,
+      warningFired: false
+    },
+
+    tapTimestamps: []
+  };
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          audioEnabled: state.audioEnabled,
+          soundtrackVolume: state.soundtrackVolume,
+          bpm: state.bpm,
+          ...state.prefs,
+          excluded: {
+            elements: Array.from(state.excluded.elements),
+            bodyCenters: Array.from(state.excluded.bodyCenters),
+            dynamics: Array.from(state.excluded.dynamics),
+            wildcards: Array.from(state.excluded.wildcards),
+            connections: Array.from(state.excluded.connections)
+          }
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function saveFavoriteCombos() {
+    try {
+      localStorage.setItem(SAVED_COMBOS_KEY, JSON.stringify(state.savedCombos));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. DOM References
+  // --------------------------------------------------------------------------
+  const dom = {
+    appShell: document.getElementById('appShell'),
+    deckTop: document.getElementById('deckTop'),
+    stage: document.getElementById('stage'),
+
+    modeSingleBtn: document.getElementById('modeSingleBtn'),
+    modeFusionBtn: document.getElementById('modeFusionBtn'),
+    modePartnerBtn: document.getElementById('modePartnerBtn'),
+    timerToggleBtn: document.getElementById('timerToggleBtn'),
+    timerStateText: document.getElementById('timerStateText'),
+    wildcardToggleBtn: document.getElementById('wildcardToggleBtn'),
+    wildcardStateText: document.getElementById('wildcardStateText'),
+    resetBtn: document.getElementById('resetBtn'),
+    mirrorToggleBtn: document.getElementById('mirrorToggleBtn'),
+
+    // Direct On-Page Studio Strip Controls
+    soundtrackToggleBtn: document.getElementById('soundtrackToggleBtn'),
+    soundtrackVolumeSlider: document.getElementById('soundtrackVolumeSlider'),
+    soundtrackVolumeValue: document.getElementById('soundtrackVolumeValue'),
+    evolveToggleBtn: document.getElementById('evolveToggleBtn'),
+    voiceToggleBtn: document.getElementById('voiceToggleBtn'),
+    warningToggleBtn: document.getElementById('warningToggleBtn'),
+    tapStageToggleBtn: document.getElementById('tapStageToggleBtn'),
+    connectionLensToggleBtn: document.getElementById('connectionLensToggleBtn'),
+    wildcardScopeBtn: document.getElementById('wildcardScopeBtn'),
+    wildcardScopeLabel: document.getElementById('wildcardScopeLabel'),
+    startArcBtn: document.getElementById('startArcBtn'),
+    jumpSavedBtn: document.getElementById('jumpSavedBtn'),
+    jumpFilterBtn: document.getElementById('jumpFilterBtn'),
+    jumpGuideBtn: document.getElementById('jumpGuideBtn'),
+    controlHintBar: document.getElementById('controlHintBar'),
+    savedCountBadge: document.getElementById('savedCountBadge'),
+    excludedCountBadge: document.getElementById('excludedCountBadge'),
+
+    // Below-the-fold On-Page Customization Panels
+    guideSection: document.getElementById('guideSection'),
+    savedSection: document.getElementById('savedSection'),
+    filterSection: document.getElementById('filterSection'),
+    backToStageBtn: document.getElementById('backToStageBtn'),
+    savedCombosList: document.getElementById('savedCombosList'),
+    filterSections: document.getElementById('filterSections'),
+    filterNoFloorBtn: document.getElementById('filterNoFloorBtn'),
+    filterEnableAllBtn: document.getElementById('filterEnableAllBtn'),
+
+    // Mirror Mode HUD
+    mirrorHud: document.getElementById('mirrorHud'),
+    mirrorTimerPill: document.getElementById('mirrorTimerPill'),
+    mirrorTimerCountdown: document.getElementById('mirrorTimerCountdown'),
+    exitMirrorBtn: document.getElementById('exitMirrorBtn'),
+
+    // Timer Bar
+    timerBar: document.getElementById('timerBar'),
+    durationBtns: Array.from(document.querySelectorAll('.dur-btn')),
+    tapBpmBtn: document.getElementById('tapBpmBtn'),
+    bpmValueLabel: document.getElementById('bpmValueLabel'),
+    arcStatusPill: document.getElementById('arcStatusPill'),
+    arcDots: document.getElementById('arcDots'),
+    arcStepLabel: document.getElementById('arcStepLabel'),
+    timerRingFill: document.getElementById('timerRingFill'),
+    timerCountdown: document.getElementById('timerCountdown'),
+    timerProgressBar: document.getElementById('timerProgressBar'),
+    audioToggleBtn: document.getElementById('audioToggleBtn'),
+    audioStateLabel: document.getElementById('audioStateLabel'),
+    playPauseBtn: document.getElementById('playPauseBtn'),
+    playPauseLabel: document.getElementById('playPauseLabel'),
+
+    // Cards
+    singleElementSlot: document.getElementById('singleElementSlot'),
+    singleWatermark: document.getElementById('singleWatermark'),
+    singleElementName: document.getElementById('singleElementName'),
+    singleElementCue: document.getElementById('singleElementCue'),
+    singleElementImagery: document.getElementById('singleElementImagery'),
+
+    fusionSplit: document.getElementById('fusionSplit'),
+    upperElementSlot: document.getElementById('upperElementSlot'),
+    upperSlotKicker: document.getElementById('upperSlotKicker'),
+    upperLockBtn: document.getElementById('upperLockBtn'),
+    upperWatermark: document.getElementById('upperWatermark'),
+    upperElementName: document.getElementById('upperElementName'),
+    upperElementCue: document.getElementById('upperElementCue'),
+    upperElementImagery: document.getElementById('upperElementImagery'),
+
+    lowerElementSlot: document.getElementById('lowerElementSlot'),
+    lowerSlotKicker: document.getElementById('lowerSlotKicker'),
+    lowerLockBtn: document.getElementById('lowerLockBtn'),
+    lowerWatermark: document.getElementById('lowerWatermark'),
+    lowerElementName: document.getElementById('lowerElementName'),
+    lowerElementCue: document.getElementById('lowerElementCue'),
+    lowerElementImagery: document.getElementById('lowerElementImagery'),
+
+    connectionBridge: document.getElementById('connectionBridge'),
+    connectionValue: document.getElementById('connectionValue'),
+
+    bodyCenterCard: document.getElementById('bodyCenterCard'),
+    bodyCenterValue: document.getElementById('bodyCenterValue'),
+
+    dynamicCard: document.getElementById('dynamicCard'),
+    dynamicValue: document.getElementById('dynamicValue'),
+
+    wildcardCard: document.getElementById('wildcardCard'),
+    wildcardValue: document.getElementById('wildcardValue'),
+
+    lockBtns: Array.from(document.querySelectorAll('.lock-btn')),
+    undoBtn: document.getElementById('undoBtn'),
+    drawBtn: document.getElementById('drawBtn'),
+    drawBtnLabel: document.getElementById('drawBtnLabel'),
+    evolveBadge: document.getElementById('evolveBadge'),
+    saveComboBtn: document.getElementById('saveComboBtn')
+  };
+
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 16;
+
+  // --------------------------------------------------------------------------
+  // 4. Shuffle & Deal Deck Bags
+  // --------------------------------------------------------------------------
+  function hexToRgbString(hex) {
+    const clean = hex.replace('#', '');
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `${r}, ${g}, ${b}`;
+  }
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function getEligibleIndices(category, { preferPartnerOnly = false } = {}) {
+    const excludedSet = state.excluded[category];
+    const indices = [];
+
+    if (category === 'elements') {
+      PROMPT_DB.elements.forEach((el, idx) => {
+        if (!excludedSet.has(el.name)) indices.push(idx);
+      });
+    } else if (category === 'wildcards') {
+      const includePartner = state.mode === 'partner' || state.prefs.wildcardScope === 'all';
+      PROMPT_DB.wildcards.forEach((wc, idx) => {
+        if (excludedSet.has(wc.text)) return;
+        if (preferPartnerOnly) {
+          if (wc.scope === 'partner') indices.push(idx);
+        } else if (includePartner || wc.scope === 'solo') {
+          indices.push(idx);
+        }
+      });
+    } else {
+      PROMPT_DB[category].forEach((label, idx) => {
+        if (!excludedSet.has(label)) indices.push(idx);
+      });
+    }
+
+    if (indices.length === 0) {
+      return PROMPT_DB[category].map((_, idx) => idx);
+    }
+    return indices;
+  }
+
+  function dealFromBag(category, avoidIndices = [], options = {}) {
+    const eligible = getEligibleIndices(category, options);
+    const eligibleSet = new Set(eligible);
+    const avoidSet = new Set(avoidIndices.filter((i) => i !== null && i !== undefined));
+
+    let bag = state.bags[category].filter((idx) => eligibleSet.has(idx));
+    let pickPos = bag.findIndex((idx) => !avoidSet.has(idx));
+
+    if (pickPos === -1) {
+      bag = shuffleArray(eligible);
+      if (bag.length > 1 && avoidSet.has(bag[0])) {
+        const swapPos = bag.findIndex((idx) => !avoidSet.has(idx));
+        if (swapPos > 0) {
+          [bag[0], bag[swapPos]] = [bag[swapPos], bag[0]];
+        }
+      }
+      pickPos = bag.findIndex((idx) => !avoidSet.has(idx));
+      if (pickPos === -1) pickPos = 0;
+    }
+
+    const [chosen] = bag.splice(pickPos, 1);
+    state.bags[category] = bag;
+    return chosen;
+  }
+
+  function clearAllBags() {
+    Object.keys(state.bags).forEach((k) => {
+      state.bags[k] = [];
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 5. Web Speech API — Voice Callouts
+  // --------------------------------------------------------------------------
+  const speechSupported =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance !== 'undefined';
+
+  let voiceDelayTimer = null;
+
+  function speakText(text, delayMs = 0) {
+    if (!speechSupported || !text) return;
+    clearTimeout(voiceDelayTimer);
+
+    const run = () => {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.96;
+        utterance.pitch = 1.0;
+        utterance.volume = 0.95;
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        // Ignore
+      }
+    };
+
+    if (delayMs > 0) {
+      voiceDelayTimer = setTimeout(run, delayMs);
+    } else {
+      run();
+    }
+  }
+
+  function buildChangedSpeechPhrase(mutatedKeys) {
+    const mutated = new Set(mutatedKeys);
+    const parts = [];
+
+    if (state.mode === 'single') {
+      if (mutated.has('element')) {
+        parts.push(PROMPT_DB.elements[state.current.element].name);
+      }
+    } else {
+      const firstLabel = state.mode === 'partner' ? 'Partner A' : 'Upper';
+      const secondLabel = state.mode === 'partner' ? 'Partner B' : 'Lower';
+      if (mutated.has('elementUpper')) {
+        parts.push(`${firstLabel}: ${PROMPT_DB.elements[state.current.elementUpper].name}`);
+      }
+      if (mutated.has('elementLower')) {
+        parts.push(`${secondLabel}: ${PROMPT_DB.elements[state.current.elementLower].name}`);
+      }
+    }
+
+    if (isConnectionVisible() && mutated.has('connection')) {
+      parts.push(`Connection: ${PROMPT_DB.connections[state.current.connection].replace(' / ', ' or ')}`);
+    }
+
+    if (mutated.has('bodyCenter')) {
+      parts.push(PROMPT_DB.bodyCenters[state.current.bodyCenter].replace(' / ', ' and '));
+    }
+
+    if (mutated.has('dynamic')) {
+      parts.push(PROMPT_DB.dynamics[state.current.dynamic].replace(' / ', ' and '));
+    }
+
+    if (state.wildcardEnabled && mutated.has('wildcard')) {
+      parts.push(`Wildcard: ${PROMPT_DB.wildcards[state.current.wildcard].text}`);
+    }
+
+    return parts.join('. ');
+  }
+
+  function announceChangedPrompts(mutatedKeys, { afterChime = false } = {}) {
+    if (!state.prefs.voiceEnabled || !speechSupported) return;
+    const phrase = buildChangedSpeechPhrase(mutatedKeys);
+    if (!phrase) return;
+    const delay = afterChime && state.audioEnabled ? 280 : 0;
+    speakText(phrase, delay);
+  }
+
+  // --------------------------------------------------------------------------
+  // 6. Screen Wake Lock
+  // --------------------------------------------------------------------------
+  let wakeLockSentinel = null;
+
+  async function syncWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    const shouldStayAwake =
+      document.visibilityState === 'visible' &&
+      ((state.timerEnabled && state.timerRunning) || state.mirrorMode || state.soundtrackEnabled);
+
+    try {
+      if (shouldStayAwake) {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } else if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncWakeLock();
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // 7. Rendering Helpers
+  // --------------------------------------------------------------------------
+  function isConnectionVisible() {
+    return state.mode === 'partner' && state.prefs.partnerConnectionEnabled;
+  }
+
+  function getActiveElementNames() {
+    if (state.mode === 'single') {
+      return [PROMPT_DB.elements[state.current.element].name, null];
+    }
+    return [
+      PROMPT_DB.elements[state.current.elementUpper].name,
+      PROMPT_DB.elements[state.current.elementLower].name
+    ];
+  }
+
+  function syncAudioActiveElements() {
+    if (!AudioEngine) return;
+    const [primary, secondary] = getActiveElementNames();
+    AudioEngine.setActiveElements(primary, secondary);
+  }
+
+  function applySlotElement(slotEl, watermarkEl, nameEl, cueEl, imageryEl, elementIndex) {
+    const el = PROMPT_DB.elements[elementIndex];
+    const rgb = hexToRgbString(el.color);
+
+    slotEl.style.setProperty('--slot-color', el.color);
+    slotEl.style.setProperty('--slot-rgb', rgb);
+
+    nameEl.textContent = el.name;
+    cueEl.textContent = el.cue;
+    imageryEl.textContent = el.imagery;
+    watermarkEl.innerHTML = ELEMENT_SVGS[el.name] || '';
+  }
+
+  function updateGlobalThemeColors() {
+    const primaryEl =
+      state.mode === 'single'
+        ? PROMPT_DB.elements[state.current.element]
+        : PROMPT_DB.elements[state.current.elementUpper];
+
+    const secondaryEl =
+      state.mode === 'single'
+        ? PROMPT_DB.elements[state.current.element]
+        : PROMPT_DB.elements[state.current.elementLower];
+
+    const root = document.documentElement;
+    root.style.setProperty('--active-accent', primaryEl.color);
+    root.style.setProperty('--active-accent-rgb', hexToRgbString(primaryEl.color));
+    root.style.setProperty('--secondary-accent', secondaryEl.color);
+    root.style.setProperty('--secondary-accent-rgb', hexToRgbString(secondaryEl.color));
+  }
+
+  function triggerMutationPulse(element) {
+    if (!element) return;
+    element.classList.remove('is-mutating');
+    void element.offsetWidth;
+    element.classList.add('is-mutating');
+  }
+
+  function triggerLockedNudge(element) {
+    if (!element) return;
+    element.classList.remove('is-nudged');
+    void element.offsetWidth;
+    element.classList.add('is-nudged');
+  }
+
+  function renderCards(mutatedKeys = []) {
+    const mutated = new Set(mutatedKeys);
+
+    if (state.mode === 'single') {
+      dom.singleElementSlot.hidden = false;
+      dom.fusionSplit.hidden = true;
+      dom.connectionBridge.hidden = true;
+
+      applySlotElement(
+        dom.singleElementSlot,
+        dom.singleWatermark,
+        dom.singleElementName,
+        dom.singleElementCue,
+        dom.singleElementImagery,
+        state.current.element
+      );
+      if (mutated.has('element')) {
+        triggerMutationPulse(dom.singleElementSlot);
+      }
+    } else {
+      const isPartner = state.mode === 'partner';
+      const firstKicker = isPartner ? 'Partner A' : 'Upper Body';
+      const secondKicker = isPartner ? 'Partner B' : 'Lower Body';
+
+      dom.singleElementSlot.hidden = true;
+      dom.fusionSplit.hidden = false;
+      dom.connectionBridge.hidden = !isConnectionVisible();
+
+      dom.upperSlotKicker.textContent = firstKicker;
+      dom.upperLockBtn.setAttribute('aria-label', `Lock ${firstKicker} Element`);
+      dom.upperLockBtn.setAttribute('title', `Lock / Unlock ${firstKicker} Element`);
+
+      dom.lowerSlotKicker.textContent = secondKicker;
+      dom.lowerLockBtn.setAttribute('aria-label', `Lock ${secondKicker} Element`);
+      dom.lowerLockBtn.setAttribute('title', `Lock / Unlock ${secondKicker} Element`);
+
+      applySlotElement(
+        dom.upperElementSlot,
+        dom.upperWatermark,
+        dom.upperElementName,
+        dom.upperElementCue,
+        dom.upperElementImagery,
+        state.current.elementUpper
+      );
+      applySlotElement(
+        dom.lowerElementSlot,
+        dom.lowerWatermark,
+        dom.lowerElementName,
+        dom.lowerElementCue,
+        dom.lowerElementImagery,
+        state.current.elementLower
+      );
+      if (mutated.has('elementUpper')) triggerMutationPulse(dom.upperElementSlot);
+      if (mutated.has('elementLower')) triggerMutationPulse(dom.lowerElementSlot);
+
+      dom.connectionValue.textContent = PROMPT_DB.connections[state.current.connection];
+      if (isConnectionVisible() && mutated.has('connection')) {
+        triggerMutationPulse(dom.connectionBridge);
+      }
+    }
+
+    dom.bodyCenterValue.textContent = PROMPT_DB.bodyCenters[state.current.bodyCenter];
+    if (mutated.has('bodyCenter')) triggerMutationPulse(dom.bodyCenterCard);
+
+    dom.dynamicValue.textContent = PROMPT_DB.dynamics[state.current.dynamic];
+    if (mutated.has('dynamic')) triggerMutationPulse(dom.dynamicCard);
+
+    dom.wildcardCard.hidden = !state.wildcardEnabled;
+    dom.wildcardValue.textContent = PROMPT_DB.wildcards[state.current.wildcard].text;
+    if (state.wildcardEnabled && mutated.has('wildcard')) {
+      triggerMutationPulse(dom.wildcardCard);
+    }
+
+    updateGlobalThemeColors();
+    syncAudioActiveElements();
+    renderLockStates();
+    renderHistoryAndStarUI();
+  }
+
+  function renderLockStates() {
+    const slotMap = {
+      element: dom.singleElementSlot,
+      elementUpper: dom.upperElementSlot,
+      elementLower: dom.lowerElementSlot,
+      connection: dom.connectionBridge,
+      bodyCenter: dom.bodyCenterCard,
+      dynamic: dom.dynamicCard,
+      wildcard: dom.wildcardCard
+    };
+
+    dom.lockBtns.forEach((btn) => {
+      const key = btn.dataset.lockTarget;
+      const locked = Boolean(state.locks[key]);
+      btn.setAttribute('aria-pressed', String(locked));
+      const container = slotMap[key];
+      if (container) {
+        container.classList.toggle('is-locked', locked);
+      }
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 8. Undo History & Saved Favorite Combos
+  // --------------------------------------------------------------------------
+  function getCurrentComboSignature() {
+    const elPart =
+      state.mode === 'single'
+        ? `S:${state.current.element}`
+        : `${state.mode === 'partner' ? 'P' : 'F'}:${state.current.elementUpper}-${state.current.elementLower}`;
+    const connPart = isConnectionVisible() ? `|C:${state.current.connection}` : '';
+    const wcPart = state.wildcardEnabled ? `|W:${state.current.wildcard}` : '';
+    return `${elPart}|B:${state.current.bodyCenter}|D:${state.current.dynamic}${connPart}${wcPart}`;
+  }
+
+  function pushHistorySnapshot() {
+    state.history.push({
+      mode: state.mode,
+      wildcardEnabled: state.wildcardEnabled,
+      current: { ...state.current }
+    });
+    if (state.history.length > 15) {
+      state.history.shift();
+    }
+  }
+
+  function undoDraw() {
+    if (state.history.length === 0) return;
+    const prev = state.history.pop();
+    state.current = { ...prev.current };
+
+    if (prev.mode !== state.mode) {
+      state.mode = prev.mode;
+      dom.appShell.dataset.mode = prev.mode;
+      syncModeButtonsUI();
+    }
+    if (prev.wildcardEnabled !== state.wildcardEnabled) {
+      state.wildcardEnabled = prev.wildcardEnabled;
+      dom.appShell.dataset.wildcard = state.wildcardEnabled ? 'on' : 'off';
+      dom.wildcardToggleBtn.setAttribute('aria-pressed', String(state.wildcardEnabled));
+      dom.wildcardStateText.textContent = state.wildcardEnabled ? 'On' : 'Off';
+    }
+
+    const keys =
+      state.mode === 'single'
+        ? ['element', 'bodyCenter', 'dynamic']
+        : ['elementUpper', 'elementLower', 'bodyCenter', 'dynamic'];
+    if (isConnectionVisible()) keys.push('connection');
+    if (state.wildcardEnabled) keys.push('wildcard');
+
+    renderCards(keys);
+    if (state.timerEnabled && !state.arc.active) {
+      resetTimerInterval();
+    }
+  }
+
+  function toggleSaveCurrentCombo() {
+    const sig = getCurrentComboSignature();
+    const existingIdx = state.savedCombos.findIndex((c) => c.sig === sig);
+
+    if (existingIdx !== -1) {
+      state.savedCombos.splice(existingIdx, 1);
+    } else {
+      const title =
+        state.mode === 'single'
+          ? PROMPT_DB.elements[state.current.element].name
+          : `${PROMPT_DB.elements[state.current.elementUpper].name} × ${PROMPT_DB.elements[state.current.elementLower].name}`;
+
+      const subParts = [
+        PROMPT_DB.bodyCenters[state.current.bodyCenter],
+        PROMPT_DB.dynamics[state.current.dynamic]
+      ];
+      if (isConnectionVisible()) {
+        subParts.push(PROMPT_DB.connections[state.current.connection]);
+      }
+      if (state.wildcardEnabled) {
+        subParts.push(PROMPT_DB.wildcards[state.current.wildcard].text);
+      }
+
+      state.savedCombos.unshift({
+        sig,
+        mode: state.mode,
+        wildcardEnabled: state.wildcardEnabled,
+        current: { ...state.current },
+        title: state.mode === 'partner' ? `Partner: ${title}` : state.mode === 'fusion' ? `Fusion: ${title}` : title,
+        subtitle: subParts.join(' • ')
+      });
+      if (state.savedCombos.length > 30) {
+        state.savedCombos.pop();
+      }
+    }
+
+    saveFavoriteCombos();
+    renderHistoryAndStarUI();
+    renderSavedCombosList();
+  }
+
+  function loadSavedCombo(combo) {
+    pushHistorySnapshot();
+    state.mode = combo.mode;
+    dom.appShell.dataset.mode = combo.mode;
+    syncModeButtonsUI();
+
+    state.wildcardEnabled = Boolean(combo.wildcardEnabled);
+    dom.appShell.dataset.wildcard = state.wildcardEnabled ? 'on' : 'off';
+    dom.wildcardToggleBtn.setAttribute('aria-pressed', String(state.wildcardEnabled));
+    dom.wildcardStateText.textContent = state.wildcardEnabled ? 'On' : 'Off';
+
+    state.current = { ...state.current, ...combo.current };
+    renderCards(['element', 'elementUpper', 'elementLower', 'connection', 'bodyCenter', 'dynamic', 'wildcard']);
+    dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderHistoryAndStarUI() {
+    dom.undoBtn.disabled = state.history.length === 0;
+    const isSaved = state.savedCombos.some((c) => c.sig === getCurrentComboSignature());
+    dom.saveComboBtn.setAttribute('aria-pressed', String(isSaved));
+    dom.saveComboBtn.setAttribute('aria-label', isSaved ? 'Remove bookmarked combo' : 'Save favorite combo');
+    dom.savedCountBadge.textContent = String(state.savedCombos.length);
+  }
+
+  function renderSavedCombosList() {
+    if (state.savedCombos.length === 0) {
+      dom.savedCombosList.innerHTML =
+        '<div class="saved-empty">No saved combos yet. Tap ★ beside DRAW / SHIFT anytime a movement combo sparks an idea.</div>';
+      return;
+    }
+
+    dom.savedCombosList.innerHTML = '';
+    state.savedCombos.forEach((combo, idx) => {
+      const item = document.createElement('div');
+      item.className = 'saved-item';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'saved-item-main';
+      loadBtn.innerHTML = `<span class="saved-item-title"></span><span class="saved-item-sub"></span>`;
+      loadBtn.querySelector('.saved-item-title').textContent = combo.title;
+      loadBtn.querySelector('.saved-item-sub').textContent = combo.subtitle;
+      loadBtn.addEventListener('click', () => loadSavedCombo(combo));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'saved-item-del';
+      delBtn.setAttribute('aria-label', `Delete saved combo ${combo.title}`);
+      delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+      delBtn.addEventListener('click', () => {
+        state.savedCombos.splice(idx, 1);
+        saveFavoriteCombos();
+        renderHistoryAndStarUI();
+        renderSavedCombosList();
+      });
+
+      item.append(loadBtn, delBtn);
+      dom.savedCombosList.appendChild(item);
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 9. Prompt Exclusions / Deck Filter (Directly On Page)
+  // --------------------------------------------------------------------------
+  function getTotalExcludedCount() {
+    return Object.values(state.excluded).reduce((sum, set) => sum + set.size, 0);
+  }
+
+  function renderFilterPanel() {
+    const groups = [
+      { key: 'bodyCenters', title: 'Body Centers', minActive: 1, items: PROMPT_DB.bodyCenters },
+      { key: 'dynamics', title: 'Dynamics / Time', minActive: 1, items: PROMPT_DB.dynamics },
+      { key: 'wildcards', title: 'Wildcards', minActive: 1, items: PROMPT_DB.wildcards.map((w) => w.text) },
+      { key: 'connections', title: 'Partner Connections', minActive: 1, items: PROMPT_DB.connections },
+      { key: 'elements', title: 'Elements (min 2)', minActive: 2, items: PROMPT_DB.elements.map((e) => e.name) }
+    ];
+
+    dom.filterSections.innerHTML = '';
+
+    groups.forEach((group) => {
+      const section = document.createElement('div');
+      const heading = document.createElement('h3');
+      heading.className = 'filter-group-title';
+      heading.textContent = group.title;
+
+      const chipsWrap = document.createElement('div');
+      chipsWrap.className = 'filter-chips';
+
+      group.items.forEach((label) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        const isEx = state.excluded[group.key].has(label);
+        chip.className = `filter-chip${isEx ? ' is-excluded' : ''}`;
+        chip.setAttribute('aria-pressed', String(!isEx));
+        chip.textContent = label;
+
+        chip.addEventListener('click', () => {
+          const set = state.excluded[group.key];
+          if (set.has(label)) {
+            set.delete(label);
+          } else {
+            const activeRemaining = group.items.length - set.size;
+            if (activeRemaining <= group.minActive) return;
+            set.add(label);
+          }
+          clearAllBags();
+          savePrefs();
+          renderFilterPanel();
+          ensureCurrentNotExcluded();
+        });
+
+        chipsWrap.appendChild(chip);
+      });
+
+      section.append(heading, chipsWrap);
+      dom.filterSections.appendChild(section);
+    });
+
+    const excludedCount = getTotalExcludedCount();
+    dom.excludedCountBadge.hidden = excludedCount === 0;
+    dom.excludedCountBadge.textContent = String(excludedCount);
+  }
+
+  function ensureCurrentNotExcluded() {
+    const mutated = [];
+    if (state.excluded.elements.has(PROMPT_DB.elements[state.current.element].name)) {
+      state.current.element = dealFromBag('elements');
+      mutated.push('element');
+    }
+    if (state.excluded.elements.has(PROMPT_DB.elements[state.current.elementUpper].name)) {
+      state.current.elementUpper = dealFromBag('elements', [state.current.elementLower]);
+      mutated.push('elementUpper');
+    }
+    if (state.excluded.elements.has(PROMPT_DB.elements[state.current.elementLower].name)) {
+      state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+      mutated.push('elementLower');
+    }
+    if (state.excluded.bodyCenters.has(PROMPT_DB.bodyCenters[state.current.bodyCenter])) {
+      state.current.bodyCenter = dealFromBag('bodyCenters');
+      mutated.push('bodyCenter');
+    }
+    if (state.excluded.dynamics.has(PROMPT_DB.dynamics[state.current.dynamic])) {
+      state.current.dynamic = dealFromBag('dynamics');
+      mutated.push('dynamic');
+    }
+    if (state.excluded.wildcards.has(PROMPT_DB.wildcards[state.current.wildcard].text)) {
+      state.current.wildcard = dealFromBag('wildcards');
+      mutated.push('wildcard');
+    }
+    if (state.excluded.connections.has(PROMPT_DB.connections[state.current.connection])) {
+      state.current.connection = dealFromBag('connections');
+      mutated.push('connection');
+    }
+    if (mutated.length > 0) {
+      renderCards(mutated);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 10. Deck Drawing, Evolve Mode & 5-Min Warm-Up Arc
+  // --------------------------------------------------------------------------
+  let allLockedToastTimer = null;
+
+  function showAllLockedFeedback() {
+    const activeLockedContainers = [];
+    if (state.mode === 'single') {
+      activeLockedContainers.push(dom.singleElementSlot);
+    } else {
+      activeLockedContainers.push(dom.upperElementSlot, dom.lowerElementSlot);
+    }
+    if (isConnectionVisible()) activeLockedContainers.push(dom.connectionBridge);
+    activeLockedContainers.push(dom.bodyCenterCard, dom.dynamicCard);
+    if (state.wildcardEnabled) activeLockedContainers.push(dom.wildcardCard);
+
+    activeLockedContainers.forEach(triggerLockedNudge);
+
+    dom.drawBtnLabel.textContent = 'ALL CARDS LOCKED';
+    clearTimeout(allLockedToastTimer);
+    allLockedToastTimer = setTimeout(() => {
+      dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
+    }, 1100);
+  }
+
+  function getUnlockedActiveSlots() {
+    const slots = [];
+    if (state.mode === 'single') {
+      if (!state.locks.element) slots.push('element');
+    } else {
+      if (!state.locks.elementUpper) slots.push('elementUpper');
+      if (!state.locks.elementLower) slots.push('elementLower');
+    }
+    if (isConnectionVisible() && !state.locks.connection) slots.push('connection');
+    if (!state.locks.bodyCenter) slots.push('bodyCenter');
+    if (!state.locks.dynamic) slots.push('dynamic');
+    if (state.wildcardEnabled && !state.locks.wildcard) slots.push('wildcard');
+    return slots;
+  }
+
+  function mutateSlot(slotKey) {
+    if (slotKey === 'element') {
+      state.current.element = dealFromBag('elements', [state.current.element]);
+    } else if (slotKey === 'elementUpper') {
+      state.current.elementUpper = dealFromBag('elements', [
+        state.current.elementLower,
+        state.current.elementUpper
+      ]);
+    } else if (slotKey === 'elementLower') {
+      state.current.elementLower = dealFromBag('elements', [
+        state.current.elementUpper,
+        state.current.elementLower
+      ]);
+    } else if (slotKey === 'connection') {
+      state.current.connection = dealFromBag('connections', [state.current.connection]);
+    } else if (slotKey === 'bodyCenter') {
+      state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
+    } else if (slotKey === 'dynamic') {
+      state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+    } else if (slotKey === 'wildcard') {
+      state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
+    }
+  }
+
+  function pickNextEvolveSlot(unlockedSlots) {
+    let bag = state.bags.evolveSlots.filter((s) => unlockedSlots.includes(s));
+    if (bag.length === 0) {
+      bag = shuffleArray(unlockedSlots);
+    }
+    const chosen = bag.shift();
+    state.bags.evolveSlots = bag;
+    return chosen;
+  }
+
+  function drawShift({ fromTimer = false, forceSlots = null } = {}) {
+    const unlockedSlots = forceSlots
+      ? forceSlots.filter((s) => !state.locks[s])
+      : getUnlockedActiveSlots();
+
+    if (unlockedSlots.length === 0) {
+      if (!fromTimer) showAllLockedFeedback();
+      return false;
+    }
+
+    pushHistorySnapshot();
+
+    let slotsToMutate;
+    if (forceSlots) {
+      slotsToMutate = unlockedSlots;
+    } else if (state.prefs.evolveMode) {
+      slotsToMutate = [pickNextEvolveSlot(unlockedSlots)];
+    } else {
+      slotsToMutate = unlockedSlots;
+    }
+
+    const hasBothDual =
+      slotsToMutate.includes('elementUpper') && slotsToMutate.includes('elementLower');
+    if (hasBothDual) {
+      const nextUpper = dealFromBag('elements', [state.current.elementUpper]);
+      const nextLower = dealFromBag('elements', [nextUpper, state.current.elementLower]);
+      state.current.elementUpper = nextUpper;
+      state.current.elementLower = nextLower;
+    }
+
+    slotsToMutate.forEach((slot) => {
+      if (hasBothDual && (slot === 'elementUpper' || slot === 'elementLower')) return;
+      mutateSlot(slot);
+    });
+
+    renderCards(slotsToMutate);
+
+    const [primaryElName] = getActiveElementNames();
+
+    if (fromTimer) {
+      if (AudioEngine) AudioEngine.playElementChime(primaryElName, 1);
+      announceChangedPrompts(slotsToMutate, { afterChime: true });
+    } else {
+      announceChangedPrompts(slotsToMutate, { afterChime: false });
+      if (state.timerEnabled && !state.arc.active) {
+        resetTimerInterval();
+      }
+    }
+
+    return true;
+  }
+
+  // --------------------------------------------------------------------------
+  // 11. 5-Minute Elemental Warm-Up Arc
+  // --------------------------------------------------------------------------
+  function renderArcStatus() {
+    dom.appShell.dataset.arc = state.arc.active ? 'on' : 'off';
+    dom.arcStatusPill.hidden = !state.arc.active;
+    dom.startArcBtn.classList.toggle('is-active', state.arc.active);
+    if (!state.arc.active) return;
+
+    const el = PROMPT_DB.elements[state.arc.elementIndex];
+    dom.arcStepLabel.textContent = `${el.name} ${state.arc.elementIndex + 1}/5`;
+
+    dom.arcDots.innerHTML = '';
+    PROMPT_DB.elements.forEach((item, idx) => {
+      const dot = document.createElement('span');
+      dot.className = 'arc-dot';
+      dot.style.background = item.color;
+      dot.style.color = item.color;
+      if (idx < state.arc.elementIndex) dot.classList.add('is-done');
+      if (idx === state.arc.elementIndex) dot.classList.add('is-current');
+      dom.arcDots.appendChild(dot);
+    });
+  }
+
+  function startElementalArc() {
+    if (state.mode !== 'single') {
+      state.mode = 'single';
+      dom.appShell.dataset.mode = 'single';
+      syncModeButtonsUI();
+    }
+    state.locks.element = false;
+
+    state.arc.active = true;
+    state.arc.elementIndex = 0;
+    state.arc.subStep = 0;
+
+    state.current.element = 0;
+    state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
+    state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+
+    state.durationMode = 'arc';
+    dom.durationBtns.forEach((btn) => {
+      const active = btn.dataset.duration === 'arc';
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    dom.tapBpmBtn.hidden = true;
+
+    if (!state.timerEnabled) {
+      state.timerEnabled = true;
+      dom.appShell.dataset.timer = 'on';
+      dom.timerToggleBtn.setAttribute('aria-pressed', 'true');
+      dom.timerStateText.textContent = 'On';
+      dom.timerBar.hidden = false;
+      dom.mirrorTimerPill.hidden = !state.mirrorMode;
+    }
+
+    renderArcStatus();
+    renderCards(['element', 'bodyCenter', 'dynamic']);
+
+    if (AudioEngine) {
+      AudioEngine.ensureContext();
+      AudioEngine.playElementChime('Earth', 0.9);
+    }
+    announceChangedPrompts(['element', 'bodyCenter', 'dynamic'], { afterChime: true });
+
+    resetTimerInterval();
+    setTimerRunning(true);
+  }
+
+  function advanceArcStep() {
+    state.arc.subStep += 1;
+
+    if (state.arc.subStep < 3) {
+      const subSlots = state.wildcardEnabled
+        ? ['bodyCenter', 'dynamic', 'wildcard']
+        : ['bodyCenter', 'dynamic'];
+      drawShift({ fromTimer: true, forceSlots: subSlots });
+      return true;
+    }
+
+    state.arc.subStep = 0;
+    state.arc.elementIndex += 1;
+
+    if (state.arc.elementIndex >= PROMPT_DB.elements.length) {
+      state.arc.active = false;
+      renderArcStatus();
+      setTimerRunning(false);
+      if (AudioEngine) AudioEngine.playElementChime('Aether', 1);
+      if (state.prefs.voiceEnabled) {
+        speakText('Five minute warm up complete.', 320);
+      }
+      dom.drawBtnLabel.textContent = 'WARM-UP COMPLETE';
+      setTimeout(() => {
+        dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
+      }, 2800);
+      return false;
+    }
+
+    pushHistorySnapshot();
+    state.current.element = state.arc.elementIndex;
+    const mutated = ['element'];
+    if (!state.locks.bodyCenter) {
+      state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
+      mutated.push('bodyCenter');
+    }
+    if (!state.locks.dynamic) {
+      state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+      mutated.push('dynamic');
+    }
+    if (state.wildcardEnabled && !state.locks.wildcard) {
+      state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
+      mutated.push('wildcard');
+    }
+
+    renderArcStatus();
+    renderCards(mutated);
+
+    const elName = PROMPT_DB.elements[state.current.element].name;
+    if (AudioEngine) AudioEngine.playElementChime(elName, 1);
+    announceChangedPrompts(mutated, { afterChime: true });
+    return true;
+  }
+
+  // --------------------------------------------------------------------------
+  // 12. Mode, Wildcard, Studio Strip & Reset Controls
+  // --------------------------------------------------------------------------
+  function syncModeButtonsUI() {
+    dom.modeSingleBtn.classList.toggle('is-active', state.mode === 'single');
+    dom.modeSingleBtn.setAttribute('aria-pressed', String(state.mode === 'single'));
+    dom.modeFusionBtn.classList.toggle('is-active', state.mode === 'fusion');
+    dom.modeFusionBtn.setAttribute('aria-pressed', String(state.mode === 'fusion'));
+    dom.modePartnerBtn.classList.toggle('is-active', state.mode === 'partner');
+    dom.modePartnerBtn.setAttribute('aria-pressed', String(state.mode === 'partner'));
+  }
+
+  function setMode(newMode) {
+    if (state.mode === newMode) return;
+    if (state.arc.active && newMode !== 'single') {
+      state.arc.active = false;
+      renderArcStatus();
+    }
+
+    const prevMode = state.mode;
+    state.mode = newMode;
+    dom.appShell.dataset.mode = newMode;
+    syncModeButtonsUI();
+
+    const mutated = [];
+
+    if (newMode === 'fusion' || newMode === 'partner') {
+      if (prevMode === 'single') {
+        state.current.elementUpper = state.current.element;
+        state.locks.elementUpper = state.locks.element;
+        state.locks.elementLower = false;
+      }
+      if (state.current.elementLower === state.current.elementUpper) {
+        state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+      }
+      mutated.push('elementUpper', 'elementLower');
+
+      if (newMode === 'partner') {
+        if (isConnectionVisible() && !state.locks.connection) {
+          state.current.connection = dealFromBag('connections', [state.current.connection]);
+          mutated.push('connection');
+        }
+        if (state.wildcardEnabled && !state.locks.wildcard) {
+          state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard], {
+            preferPartnerOnly: true
+          });
+          mutated.push('wildcard');
+        }
+      }
+    } else {
+      state.current.element = state.current.elementUpper;
+      state.locks.element = state.locks.elementUpper;
+      mutated.push('element');
+    }
+
+    if (newMode !== 'partner' && state.prefs.wildcardScope === 'solo') {
+      const currentWc = PROMPT_DB.wildcards[state.current.wildcard];
+      if (currentWc && currentWc.scope !== 'solo') {
+        state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
+        if (state.wildcardEnabled) mutated.push('wildcard');
+      }
+    }
+
+    renderCards(mutated);
+  }
+
+  function toggleWildcard() {
+    state.wildcardEnabled = !state.wildcardEnabled;
+    dom.appShell.dataset.wildcard = state.wildcardEnabled ? 'on' : 'off';
+    dom.wildcardToggleBtn.setAttribute('aria-pressed', String(state.wildcardEnabled));
+    dom.wildcardStateText.textContent = state.wildcardEnabled ? 'On' : 'Off';
+
+    if (state.wildcardEnabled && !state.locks.wildcard) {
+      state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard], {
+        preferPartnerOnly: state.mode === 'partner'
+      });
+      renderCards(['wildcard']);
+    } else {
+      renderCards([]);
+    }
+  }
+
+  function toggleWildcardScope() {
+    const nextScope = state.prefs.wildcardScope === 'solo' ? 'all' : 'solo';
+    state.prefs.wildcardScope = nextScope;
+    state.bags.wildcards = [];
+    savePrefs();
+    renderStudioStripUI();
+
+    const currentWc = PROMPT_DB.wildcards[state.current.wildcard];
+    if (state.mode !== 'partner' && nextScope === 'solo' && currentWc && currentWc.scope !== 'solo') {
+      state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
+      renderCards(state.wildcardEnabled ? ['wildcard'] : []);
+    }
+  }
+
+  function toggleLock(targetKey) {
+    if (!(targetKey in state.locks)) return;
+    state.locks[targetKey] = !state.locks[targetKey];
+    renderLockStates();
+  }
+
+  function setSoundtrackEnabled(enabled) {
+    state.soundtrackEnabled = Boolean(enabled);
+    if (AudioEngine) {
+      const isPhrase = state.durationMode === '4x8' || state.durationMode === '8x8';
+      AudioEngine.setCustomBpm(isPhrase ? state.bpm : null);
+      AudioEngine.setSoundtrackVolume(state.soundtrackVolume);
+      syncAudioActiveElements();
+      AudioEngine.setSoundtrackEnabled(state.soundtrackEnabled);
+    }
+    renderStudioStripUI();
+    syncWakeLock();
+  }
+
+  function resetDeck() {
+    Object.keys(state.locks).forEach((key) => {
+      state.locks[key] = false;
+    });
+
+    state.arc.active = false;
+    renderArcStatus();
+
+    if (state.timerEnabled) {
+      state.timerEnabled = false;
+      dom.appShell.dataset.timer = 'off';
+      dom.timerToggleBtn.setAttribute('aria-pressed', 'false');
+      dom.timerStateText.textContent = 'Off';
+      dom.timerBar.hidden = true;
+      dom.mirrorTimerPill.hidden = true;
+    }
+    setWarningVisual(false);
+    setTimerRunning(false);
+    setDurationMode('30');
+
+    if (state.wildcardEnabled) {
+      state.wildcardEnabled = false;
+      dom.appShell.dataset.wildcard = 'off';
+      dom.wildcardToggleBtn.setAttribute('aria-pressed', 'false');
+      dom.wildcardStateText.textContent = 'Off';
+    }
+
+    state.mode = 'single';
+    dom.appShell.dataset.mode = 'single';
+    syncModeButtonsUI();
+
+    clearTimeout(voiceDelayTimer);
+    if (speechSupported) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
+    }
+
+    clearAllBags();
+    state.history = [];
+
+    state.current.element = dealFromBag('elements', [state.current.element]);
+    state.current.elementUpper = state.current.element;
+    state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+    state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
+    state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+    state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
+    state.current.connection = dealFromBag('connections', [state.current.connection]);
+
+    dom.resetBtn.classList.remove('is-resetting');
+    void dom.resetBtn.offsetWidth;
+    dom.resetBtn.classList.add('is-resetting');
+
+    renderCards(['element', 'bodyCenter', 'dynamic']);
+  }
+
+  function setMirrorMode(enabled, { syncBrowserFullscreen = true } = {}) {
+    if (state.mirrorMode === enabled) return;
+    state.mirrorMode = enabled;
+    dom.appShell.dataset.mirror = enabled ? 'on' : 'off';
+    dom.mirrorToggleBtn.setAttribute('aria-pressed', String(enabled));
+    dom.mirrorHud.hidden = !enabled;
+    dom.mirrorTimerPill.hidden = !(enabled && state.timerEnabled);
+
+    if (enabled) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    if (syncBrowserFullscreen) {
+      try {
+        if (enabled && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (!enabled && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch {
+        // Fallback CSS Mirror Mode works everywhere
+      }
+    }
+
+    syncWakeLock();
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && state.mirrorMode) {
+      setMirrorMode(false, { syncBrowserFullscreen: false });
+    }
+  });
+
+  function renderStudioStripUI() {
+    dom.soundtrackToggleBtn.setAttribute('aria-pressed', String(state.soundtrackEnabled));
+    dom.soundtrackToggleBtn.classList.toggle('is-active', state.soundtrackEnabled);
+    dom.soundtrackVolumeSlider.value = String(Math.round(state.soundtrackVolume * 100));
+    dom.soundtrackVolumeValue.textContent = `${Math.round(state.soundtrackVolume * 100)}%`;
+
+    dom.evolveToggleBtn.setAttribute('aria-pressed', String(state.prefs.evolveMode));
+    dom.evolveToggleBtn.classList.toggle('is-active', state.prefs.evolveMode);
+    dom.appShell.dataset.evolve = state.prefs.evolveMode ? 'on' : 'off';
+    dom.evolveBadge.hidden = !state.prefs.evolveMode;
+
+    dom.voiceToggleBtn.setAttribute('aria-pressed', String(state.prefs.voiceEnabled));
+    dom.voiceToggleBtn.classList.toggle('is-active', state.prefs.voiceEnabled);
+
+    dom.warningToggleBtn.setAttribute('aria-pressed', String(state.prefs.warningEnabled));
+    dom.warningToggleBtn.classList.toggle('is-active', state.prefs.warningEnabled);
+
+    dom.tapStageToggleBtn.setAttribute('aria-pressed', String(state.prefs.tapStageEnabled));
+    dom.tapStageToggleBtn.classList.toggle('is-active', state.prefs.tapStageEnabled);
+    dom.appShell.dataset.tapStage = state.prefs.tapStageEnabled ? 'on' : 'off';
+
+    dom.connectionLensToggleBtn.setAttribute('aria-pressed', String(state.prefs.partnerConnectionEnabled));
+    dom.connectionLensToggleBtn.classList.toggle('is-active', state.prefs.partnerConnectionEnabled);
+
+    const isAll = state.prefs.wildcardScope === 'all';
+    dom.wildcardScopeBtn.setAttribute('aria-pressed', String(isAll));
+    dom.wildcardScopeBtn.classList.toggle('is-active', isAll);
+    dom.wildcardScopeLabel.textContent = isAll ? 'Deck: All' : 'Deck: Solo';
+
+    dom.audioToggleBtn.setAttribute('aria-pressed', String(state.audioEnabled));
+    dom.audioToggleBtn.classList.toggle('is-active', state.audioEnabled);
+    dom.audioStateLabel.textContent = state.audioEnabled ? 'Chime' : 'Muted';
+    if (AudioEngine) AudioEngine.setChimeEnabled(state.audioEnabled);
+
+    dom.bpmValueLabel.textContent = `${state.bpm} BPM`;
+
+    if (!speechSupported) {
+      dom.voiceToggleBtn.disabled = true;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 13. Timer Engine
+  // --------------------------------------------------------------------------
+  function getIntervalDurationMs() {
+    if (state.durationMode === 'arc') return 20000;
+    if (state.durationMode === '4x8') return Math.round((32 * 60000) / state.bpm);
+    if (state.durationMode === '8x8') return Math.round((64 * 60000) / state.bpm);
+    if (state.durationMode === 'random') return randomInt(15, 45) * 1000;
+    return parseInt(state.durationMode, 10) * 1000;
+  }
+
+  function formatCountdown(ms) {
+    const totalSeconds = Math.ceil(Math.max(0, ms) / 1000);
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function setWarningVisual(active) {
+    dom.appShell.dataset.warning = active ? 'true' : 'false';
+  }
+
+  function renderTimerVisuals() {
+    const { totalMs, remainingMs } = state.timer;
+    const ratio = totalMs > 0 ? Math.max(0, Math.min(1, remainingMs / totalMs)) : 0;
+    const formatted = formatCountdown(remainingMs);
+
+    dom.timerCountdown.textContent = formatted;
+    dom.mirrorTimerCountdown.textContent = formatted;
+    dom.timerProgressBar.style.transform = `scaleX(${ratio})`;
+    dom.timerRingFill.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+    dom.timerRingFill.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - ratio)}`;
+  }
+
+  function stopTimerLoop() {
+    if (state.timer.rafId !== null) {
+      cancelAnimationFrame(state.timer.rafId);
+      state.timer.rafId = null;
+    }
+    state.timer.lastTickTime = null;
+  }
+
+  function resetTimerInterval() {
+    const nextMs = getIntervalDurationMs();
+    state.timer.totalMs = nextMs;
+    state.timer.remainingMs = nextMs;
+    state.timer.warningFired = false;
+    state.timer.lastTickTime = state.timerRunning ? performance.now() : null;
+    setWarningVisual(false);
+    renderTimerVisuals();
+  }
+
+  function tickTimer(now) {
+    if (!state.timerEnabled || !state.timerRunning) {
+      stopTimerLoop();
+      return;
+    }
+
+    if (state.timer.lastTickTime === null) {
+      state.timer.lastTickTime = now;
+    }
+
+    const elapsed = now - state.timer.lastTickTime;
+    state.timer.lastTickTime = now;
+    state.timer.remainingMs -= elapsed;
+
+    if (
+      state.prefs.warningEnabled &&
+      !state.timer.warningFired &&
+      state.timer.remainingMs <= 3000 &&
+      state.timer.remainingMs > 0
+    ) {
+      state.timer.warningFired = true;
+      setWarningVisual(true);
+      if (AudioEngine) AudioEngine.playWarningPreCue();
+    }
+
+    if (state.timer.remainingMs <= 0) {
+      setWarningVisual(false);
+
+      if (state.arc.active) {
+        const keepGoing = advanceArcStep();
+        if (!keepGoing) {
+          renderTimerVisuals();
+          return;
+        }
+      } else {
+        drawShift({ fromTimer: true });
+      }
+
+      const nextMs = getIntervalDurationMs();
+      state.timer.totalMs = nextMs;
+      state.timer.remainingMs = nextMs;
+      state.timer.warningFired = false;
+      state.timer.lastTickTime = now;
+    }
+
+    renderTimerVisuals();
+    state.timer.rafId = requestAnimationFrame(tickTimer);
+  }
+
+  function setTimerRunning(running) {
+    state.timerRunning = running;
+    dom.playPauseBtn.classList.toggle('is-playing', running);
+    dom.playPauseBtn.setAttribute('aria-label', running ? 'Pause timer' : 'Resume timer');
+    dom.playPauseLabel.textContent = running ? 'Pause' : 'Play';
+
+    if (running && state.timerEnabled) {
+      if (AudioEngine) AudioEngine.ensureContext();
+      state.timer.lastTickTime = performance.now();
+      if (state.timer.rafId === null) {
+        state.timer.rafId = requestAnimationFrame(tickTimer);
+      }
+    } else {
+      stopTimerLoop();
+    }
+    syncWakeLock();
+  }
+
+  function toggleTimerEnabled() {
+    state.timerEnabled = !state.timerEnabled;
+    dom.appShell.dataset.timer = state.timerEnabled ? 'on' : 'off';
+    dom.timerToggleBtn.setAttribute('aria-pressed', String(state.timerEnabled));
+    dom.timerStateText.textContent = state.timerEnabled ? 'On' : 'Off';
+    dom.timerBar.hidden = !state.timerEnabled;
+    dom.mirrorTimerPill.hidden = !(state.mirrorMode && state.timerEnabled);
+
+    if (state.timerEnabled) {
+      if (AudioEngine) AudioEngine.ensureContext();
+      resetTimerInterval();
+      setTimerRunning(true);
+    } else {
+      state.arc.active = false;
+      renderArcStatus();
+      setWarningVisual(false);
+      setTimerRunning(false);
+    }
+  }
+
+  function setDurationMode(mode) {
+    if (mode === 'arc') {
+      startElementalArc();
+      return;
+    }
+
+    state.arc.active = false;
+    renderArcStatus();
+
+    state.durationMode = mode;
+    dom.durationBtns.forEach((btn) => {
+      const active = btn.dataset.duration === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const isPhraseMode = mode === '4x8' || mode === '8x8';
+    dom.tapBpmBtn.hidden = !isPhraseMode;
+    if (AudioEngine) {
+      AudioEngine.setCustomBpm(isPhraseMode ? state.bpm : null);
+    }
+    resetTimerInterval();
+  }
+
+  function handleTapBpm() {
+    const now = performance.now();
+    const last = state.tapTimestamps[state.tapTimestamps.length - 1];
+    if (last && now - last > 2400) {
+      state.tapTimestamps = [];
+    }
+    state.tapTimestamps.push(now);
+    if (state.tapTimestamps.length > 6) {
+      state.tapTimestamps.shift();
+    }
+
+    dom.tapBpmBtn.classList.add('is-tapped');
+    setTimeout(() => dom.tapBpmBtn.classList.remove('is-tapped'), 110);
+
+    if (state.tapTimestamps.length >= 2) {
+      let totalInterval = 0;
+      for (let i = 1; i < state.tapTimestamps.length; i++) {
+        totalInterval += state.tapTimestamps[i] - state.tapTimestamps[i - 1];
+      }
+      const avgMs = totalInterval / (state.tapTimestamps.length - 1);
+      const nextBpm = Math.max(55, Math.min(180, Math.round(60000 / avgMs)));
+      state.bpm = nextBpm;
+      dom.bpmValueLabel.textContent = `${state.bpm} BPM`;
+      if (AudioEngine) AudioEngine.setCustomBpm(state.bpm);
+      savePrefs();
+      resetTimerInterval();
+    }
+  }
+
+  function toggleAudio() {
+    state.audioEnabled = !state.audioEnabled;
+    savePrefs();
+    renderStudioStripUI();
+
+    if (state.audioEnabled && AudioEngine) {
+      const [primaryEl] = getActiveElementNames();
+      AudioEngine.playElementChime(primaryEl, 0.7);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 14. Event Listeners
+  // --------------------------------------------------------------------------
+  dom.modeSingleBtn.addEventListener('click', (e) => {
+    setMode('single');
+    e.currentTarget.blur();
+  });
+
+  dom.modeFusionBtn.addEventListener('click', (e) => {
+    setMode('fusion');
+    e.currentTarget.blur();
+  });
+
+  dom.modePartnerBtn.addEventListener('click', (e) => {
+    setMode('partner');
+    e.currentTarget.blur();
+  });
+
+  dom.timerToggleBtn.addEventListener('click', (e) => {
+    toggleTimerEnabled();
+    e.currentTarget.blur();
+  });
+
+  dom.wildcardToggleBtn.addEventListener('click', (e) => {
+    toggleWildcard();
+    e.currentTarget.blur();
+  });
+
+  dom.resetBtn.addEventListener('click', (e) => {
+    resetDeck();
+    e.currentTarget.blur();
+  });
+
+  dom.mirrorToggleBtn.addEventListener('click', (e) => {
+    setMirrorMode(!state.mirrorMode);
+    e.currentTarget.blur();
+  });
+
+  dom.exitMirrorBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMirrorMode(false);
+  });
+
+  // Direct On-Page Studio Strip Listeners
+  dom.soundtrackToggleBtn.addEventListener('click', (e) => {
+    setSoundtrackEnabled(!state.soundtrackEnabled);
+    e.currentTarget.blur();
+  });
+
+  dom.soundtrackVolumeSlider.addEventListener('input', (e) => {
+    const val = Number(e.target.value) / 100;
+    state.soundtrackVolume = val;
+    dom.soundtrackVolumeValue.textContent = `${e.target.value}%`;
+    if (AudioEngine) AudioEngine.setSoundtrackVolume(val);
+    savePrefs();
+  });
+
+  dom.evolveToggleBtn.addEventListener('click', (e) => {
+    state.prefs.evolveMode = !state.prefs.evolveMode;
+    state.bags.evolveSlots = [];
+    savePrefs();
+    renderStudioStripUI();
+    e.currentTarget.blur();
+  });
+
+  dom.voiceToggleBtn.addEventListener('click', (e) => {
+    if (!speechSupported) return;
+    state.prefs.voiceEnabled = !state.prefs.voiceEnabled;
+    savePrefs();
+    renderStudioStripUI();
+    if (state.prefs.voiceEnabled) {
+      speakText('Voice callouts on');
+    } else {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
+    }
+    e.currentTarget.blur();
+  });
+
+  dom.warningToggleBtn.addEventListener('click', (e) => {
+    state.prefs.warningEnabled = !state.prefs.warningEnabled;
+    if (!state.prefs.warningEnabled) setWarningVisual(false);
+    savePrefs();
+    renderStudioStripUI();
+    e.currentTarget.blur();
+  });
+
+  dom.tapStageToggleBtn.addEventListener('click', (e) => {
+    state.prefs.tapStageEnabled = !state.prefs.tapStageEnabled;
+    savePrefs();
+    renderStudioStripUI();
+    e.currentTarget.blur();
+  });
+
+  dom.connectionLensToggleBtn.addEventListener('click', (e) => {
+    state.prefs.partnerConnectionEnabled = !state.prefs.partnerConnectionEnabled;
+    savePrefs();
+    renderStudioStripUI();
+    renderCards([]);
+    e.currentTarget.blur();
+  });
+
+  dom.wildcardScopeBtn.addEventListener('click', (e) => {
+    toggleWildcardScope();
+    e.currentTarget.blur();
+  });
+
+  dom.startArcBtn.addEventListener('click', (e) => {
+    startElementalArc();
+    e.currentTarget.blur();
+  });
+
+  dom.jumpSavedBtn.addEventListener('click', (e) => {
+    dom.savedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.currentTarget.blur();
+  });
+
+  dom.jumpFilterBtn.addEventListener('click', (e) => {
+    dom.filterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.currentTarget.blur();
+  });
+
+  dom.jumpGuideBtn.addEventListener('click', (e) => {
+    dom.guideSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.currentTarget.blur();
+  });
+
+  // Live 1-line button hint updater on hover, focus, or click
+  function showControlHint(helpText) {
+    if (!dom.controlHintBar || !helpText) return;
+    const sepIdx = helpText.indexOf(' — ');
+    if (sepIdx > 0) {
+      const label = helpText.slice(0, sepIdx);
+      const desc = helpText.slice(sepIdx + 3);
+      dom.controlHintBar.innerHTML = '';
+      const strong = document.createElement('strong');
+      strong.textContent = `${label}: `;
+      dom.controlHintBar.append(strong, document.createTextNode(desc));
+    } else {
+      dom.controlHintBar.textContent = helpText;
+    }
+  }
+
+  document.querySelectorAll('[data-help]').forEach((el) => {
+    const text = el.dataset.help;
+    el.addEventListener('mouseenter', () => showControlHint(text));
+    el.addEventListener('focus', () => showControlHint(text));
+    el.addEventListener('click', () => showControlHint(text));
+  });
+
+  dom.backToStageBtn.addEventListener('click', (e) => {
+    dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.currentTarget.blur();
+  });
+
+  dom.filterNoFloorBtn.addEventListener('click', () => {
+    state.excluded.bodyCenters.add('Knees');
+    state.excluded.wildcards.add('Floor-bound (one point stays connected)');
+    clearAllBags();
+    savePrefs();
+    renderFilterPanel();
+    ensureCurrentNotExcluded();
+  });
+
+  dom.filterEnableAllBtn.addEventListener('click', () => {
+    Object.values(state.excluded).forEach((set) => set.clear());
+    clearAllBags();
+    savePrefs();
+    renderFilterPanel();
+  });
+
+  dom.durationBtns.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      setDurationMode(btn.dataset.duration);
+      e.currentTarget.blur();
+    });
+  });
+
+  dom.tapBpmBtn.addEventListener('click', (e) => {
+    handleTapBpm();
+    e.currentTarget.blur();
+  });
+
+  dom.audioToggleBtn.addEventListener('click', (e) => {
+    toggleAudio();
+    e.currentTarget.blur();
+  });
+
+  dom.playPauseBtn.addEventListener('click', (e) => {
+    setTimerRunning(!state.timerRunning);
+    e.currentTarget.blur();
+  });
+
+  dom.lockBtns.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleLock(btn.dataset.lockTarget);
+      e.currentTarget.blur();
+    });
+  });
+
+  dom.stage.addEventListener('click', (e) => {
+    if (!state.prefs.tapStageEnabled && !state.mirrorMode) return;
+    if (e.target.closest('.lock-btn')) return;
+
+    if (AudioEngine) AudioEngine.ensureContext();
+    drawShift({ fromTimer: false });
+  });
+
+  dom.undoBtn.addEventListener('click', (e) => {
+    undoDraw();
+    e.currentTarget.blur();
+  });
+
+  dom.saveComboBtn.addEventListener('click', (e) => {
+    toggleSaveCurrentCombo();
+    e.currentTarget.blur();
+  });
+
+  dom.drawBtn.addEventListener('click', () => {
+    if (AudioEngine) AudioEngine.ensureContext();
+    drawShift({ fromTimer: false });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && state.mirrorMode) {
+      setMirrorMode(false);
+      return;
+    }
+
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (e.code === 'Space' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      dom.drawBtn.classList.add('is-pressed');
+      if (AudioEngine) AudioEngine.ensureContext();
+      drawShift({ fromTimer: false });
+    } else if (e.code === 'KeyZ' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      undoDraw();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') {
+      dom.drawBtn.classList.remove('is-pressed');
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // 15. PWA Service Worker Registration
+  // --------------------------------------------------------------------------
+  if (
+    'serviceWorker' in navigator &&
+    (location.protocol === 'https:' ||
+      location.hostname === 'localhost' ||
+      location.hostname === '127.0.0.1')
+  ) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 16. Initial Draw on Load
+  // --------------------------------------------------------------------------
+  function init() {
+    if (AudioEngine) {
+      AudioEngine.setChimeEnabled(state.audioEnabled);
+      AudioEngine.setCustomBpm(null);
+      AudioEngine.setSoundtrackVolume(state.soundtrackVolume);
+    }
+
+    state.current.element = dealFromBag('elements');
+    state.current.elementUpper = state.current.element;
+    state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+    state.current.bodyCenter = dealFromBag('bodyCenters');
+    state.current.dynamic = dealFromBag('dynamics');
+    state.current.wildcard = dealFromBag('wildcards');
+    state.current.connection = dealFromBag('connections');
+
+    renderStudioStripUI();
+    renderSavedCombosList();
+    renderFilterPanel();
+    renderCards([]);
+    renderTimerVisuals();
+  }
+
+  init();
+})();

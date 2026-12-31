@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "note": "Drop optional looping MP3 files into this folder and set enabled to true to override the built-in generative Elemental Soundscapes.",
+  "tracks": {
+    "Earth": "audio/earth.mp3",
+    "Water": "audio/water.mp3",
+    "Fire": "audio/fire.mp3",
+    "Air": "audio/air.mp3",
+    "Aether": "audio/aether.mp3"
+  }
+}
