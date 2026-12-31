@@ -19,7 +19,14 @@
         name: 'Earth',
         color: '#c86d44',
         cue: 'Heavy • Grounded • Bound',
-        imagery: 'Push into the floor',
+        imagery: [
+          'Push into the floor',
+          'Sink your weight like warm clay',
+          'Root every step into stone',
+          'Press through dense, steady resistance',
+          'Anchor low and pour downward',
+          'Carve heavy tracks across the floor'
+        ],
         art: 'assets/earth.svg',
         sensory: 'Dense, rooted, and weighted, as if your bones are drawn deeply into dark stone and warm clay.',
         examples: [
@@ -32,7 +39,14 @@
         name: 'Water',
         color: '#2b7a8c',
         cue: 'Flowing • Continuous • Curved',
-        imagery: 'Melt the joints',
+        imagery: [
+          'Melt the joints',
+          'Pour weight from rib to wrist',
+          'Ripple like a continuous wave',
+          'Trace figure-eights with zero hard stops',
+          'Let every curve spill into the next',
+          'Glide effortlessly around every edge'
+        ],
         art: 'assets/water.svg',
         sensory: 'Seamless, rounded, and liquid, pouring momentum from one joint to the next without hard edges.',
         examples: [
@@ -45,7 +59,14 @@
         name: 'Fire',
         color: '#d94e36',
         cue: 'Sudden • Sharp • Explosive',
-        imagery: 'Sparks & quick rebounds',
+        imagery: [
+          'Sparks & quick rebounds',
+          'Snap outward and recoil fast',
+          'Strike crisp accents on the air',
+          'Ignite sudden directional bursts',
+          'Slice clean angles with electric heat',
+          'Crack and rebound like live embers'
+        ],
         art: 'assets/fire.svg',
         sensory: 'Electric, crisp, and immediate, igniting sudden bursts of energy with decisive stops and rebounds.',
         examples: [
@@ -58,7 +79,14 @@
         name: 'Air',
         color: '#8db9d1',
         cue: 'Light • Buoyant • Suspended',
-        imagery: 'Float & hover',
+        imagery: [
+          'Float & hover',
+          'Lift from the sternum like mist',
+          'Drift on whisper-soft, buoyant steps',
+          'Hang weightlessly at the top of breath',
+          'Billow lightly like silk in wind',
+          'Skim across the floor without sound'
+        ],
         art: 'assets/air.svg',
         sensory: 'Weightless, lifted, and breath-filled, like drifting mist rising softly off the floor.',
         examples: [
@@ -71,7 +99,14 @@
         name: 'Aether',
         color: '#7a68a6',
         cue: 'Expansive • Still • Perimeter',
-        imagery: 'Move the space around you',
+        imagery: [
+          'Move the space around you',
+          'Carve the outer edge of your reach',
+          'Sense the full room and perimeter',
+          'Let tiny shifts echo into space',
+          'Hold wide, luminous, alert stillness',
+          'Shape the air beyond your fingertips'
+        ],
         art: 'assets/aether.svg',
         sensory: 'Vast, quiet, and perimeter-aware, sensing the whole room and sculpting the air around your body.',
         examples: [
@@ -98,7 +133,13 @@
     dynamics: [
       {
         name: 'Sustained',
-        cue: 'Smooth, unbroken flow through honey',
+        cues: [
+          'Smooth, unbroken flow through honey',
+          'One steady speed from start to finish',
+          'Pour continuous energy with zero pauses',
+          'Glide seamlessly through warm water',
+          'Keep momentum even and unhurried'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12 C18 9, 46 15, 60 12"/></svg>`,
         examples: [
           'Keep one steady, even speed from start to finish with zero jerks or pauses.',
@@ -107,7 +148,13 @@
       },
       {
         name: 'Sudden',
-        cue: 'Crisp snap or sharp recoil',
+        cues: [
+          'Crisp snap or sharp recoil',
+          'Drop instantly into a new level',
+          'React like a spark just struck',
+          'Hit a clean accent and catch it',
+          'Sharp isolation with an instant stop'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 L18 18 L24 4 L30 18 L44 18 L50 5 L56 18 L60 18"/></svg>`,
         examples: [
           'Drop into an instant level change, sharp head turn, or crisp isolation hit.',
@@ -116,7 +163,13 @@
       },
       {
         name: 'Decelerating',
-        cue: 'Fast launch melting into calm',
+        cues: [
+          'Fast launch melting into calm',
+          'Whip quickly, then stretch the finish',
+          'Start brisk and dissolve like an exhale',
+          'Burst out, then coast into slow stillness',
+          'Catch speed early and soften the landing'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4 C14 4, 24 17, 60 19"/></svg>`,
         examples: [
           'Whip quickly into a turn or lunge and let it melt gradually into a slow finish.',
@@ -125,7 +178,13 @@
       },
       {
         name: 'Accelerating',
-        cue: 'Slow gather building to a whip',
+        cues: [
+          'Slow gather building to a whip',
+          'Start in a whisper, finish in a rush',
+          'Wind up gradually until momentum snaps',
+          'Creep smoothly into a sudden burst',
+          'Build speed layer by layer through the spine'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19 C36 18, 48 14, 60 4"/></svg>`,
         examples: [
           'Begin a spiral or step in whisper-slow motion and build speed into a sharp exit.',
@@ -134,7 +193,13 @@
       },
       {
         name: 'Suspended',
-        cue: 'Hovering at the crest of breath',
+        cues: [
+          'Hovering at the crest of breath',
+          'Hang weightlessly before gravity catches you',
+          'Float at the peak of a rise or swing',
+          'Stretch the moment right before the fall',
+          'Lift and linger effortlessly at the top'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19 C16 6, 48 6, 60 19"/><circle cx="32" cy="8.5" r="2.5" fill="currentColor" stroke="none"/></svg>`,
         examples: [
           'Rise onto releve or lift a limb and hang weightlessly at the peak before falling.',
@@ -143,7 +208,13 @@
       },
       {
         name: 'Pulse / Bounce',
-        cue: 'Elastic rhythm in knees and ribs',
+        cues: [
+          'Elastic rhythm in knees and ribs',
+          'Soft, buoyant spring on every beat',
+          'Let gentle rebound carry your weight',
+          'Find an organic groove through the spine',
+          'Bounce lightly from floor to sternum'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16 Q11 5 18 16 T32 16 T46 16 T60 16"/></svg>`,
         examples: [
           'Keep a soft, buoyant spring through knees, ankles, or ribcage on every beat.',
@@ -152,7 +223,13 @@
       },
       {
         name: 'Stillness',
-        cue: 'Active pause, let energy echo',
+        cues: [
+          'Active pause, let energy echo',
+          'Freeze the shape while breath stays alive',
+          'Hold crisp focus and let the room ring',
+          'Settle completely before your next impulse',
+          'Speak with gaze, breath, and quiet tension'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="12" x2="24" y2="12" opacity="0.45"/><circle cx="32" cy="12" r="4" fill="currentColor" stroke="none"/><line x1="40" y1="12" x2="58" y2="12" opacity="0.45"/></svg>`,
         examples: [
           'Freeze an expressive shape mid-phrase while staying alive with breath and gaze.',
@@ -161,7 +238,13 @@
       },
       {
         name: 'Slow Motion',
-        cue: 'Stretch one beat across four',
+        cues: [
+          'Stretch one beat across four',
+          'Move at 10% speed, wake every muscle',
+          'Feel every millimeter of weight transfer',
+          'Unfold a big move in ultra-slow detail',
+          'Turn a split-second reach into a journey'
+        ],
         curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16 C22 16, 42 8, 60 8"/></svg>`,
         examples: [
           'Perform an athletic reach, step, or fall at 10% speed so every micro-muscle wakes up.',
@@ -271,10 +354,14 @@
 
     current: {
       element: 0,
+      elementCueIdx: 0,
       elementUpper: 3,
+      elementUpperCueIdx: 0,
       elementLower: 0,
+      elementLowerCueIdx: 0,
       bodyCenter: 0,
       dynamic: 0,
+      dynamicCueIdx: 0,
       wildcard: 0,
       connection: 2
     },
@@ -295,7 +382,8 @@
       dynamics: [],
       wildcards: [],
       connections: [],
-      evolveSlots: []
+      evolveSlots: [],
+      cueBags: {}
     },
 
     history: [],
@@ -552,10 +640,40 @@
     return chosen;
   }
 
+  function dealCueIndex(bagKey, poolLength, avoidIdx = null) {
+    if (poolLength <= 1) return 0;
+    let bag = state.bags.cueBags[bagKey] || [];
+    let pickPos = bag.findIndex((i) => i !== avoidIdx);
+    if (pickPos === -1) {
+      bag = shuffleArray(Array.from({ length: poolLength }, (_, i) => i));
+      if (bag.length > 1 && bag[0] === avoidIdx) {
+        [bag[0], bag[1]] = [bag[1], bag[0]];
+      }
+      pickPos = 0;
+    }
+    const [chosen] = bag.splice(pickPos, 1);
+    state.bags.cueBags[bagKey] = bag;
+    return chosen;
+  }
+
+  function nextElementCueIdx(elIndex, avoidIdx = null) {
+    const el = PROMPT_DB.elements[elIndex];
+    return dealCueIndex(`el:${elIndex}`, el.imagery.length, avoidIdx);
+  }
+
+  function nextDynamicCueIdx(dynIndex, avoidIdx = null) {
+    const dyn = PROMPT_DB.dynamics[dynIndex];
+    return dealCueIndex(`dyn:${dynIndex}`, dyn.cues.length, avoidIdx);
+  }
+
   function clearAllBags() {
-    Object.keys(state.bags).forEach((k) => {
-      state.bags[k] = [];
-    });
+    state.bags.elements = [];
+    state.bags.bodyCenters = [];
+    state.bags.dynamics = [];
+    state.bags.wildcards = [];
+    state.bags.connections = [];
+    state.bags.evolveSlots = [];
+    state.bags.cueBags = {};
   }
 
   // --------------------------------------------------------------------------
@@ -695,7 +813,7 @@
     AudioEngine.setActiveElements(primary, secondary);
   }
 
-  function applySlotElement(slotEl, watermarkEl, nameEl, cueEl, imageryEl, elementIndex) {
+  function applySlotElement(slotEl, watermarkEl, nameEl, cueEl, imageryEl, elementIndex, imageryCueIdx = 0) {
     const el = PROMPT_DB.elements[elementIndex];
     const rgb = hexToRgbString(el.color);
 
@@ -704,7 +822,7 @@
 
     nameEl.textContent = el.name;
     cueEl.textContent = el.cue;
-    imageryEl.textContent = el.imagery;
+    imageryEl.textContent = el.imagery[imageryCueIdx % el.imagery.length];
     watermarkEl.innerHTML = ELEMENT_SVGS[el.name] || '';
   }
 
@@ -754,7 +872,8 @@
         dom.singleElementName,
         dom.singleElementCue,
         dom.singleElementImagery,
-        state.current.element
+        state.current.element,
+        state.current.elementCueIdx
       );
       if (mutated.has('element')) {
         triggerMutationPulse(dom.singleElementSlot);
@@ -782,7 +901,8 @@
         dom.upperElementName,
         dom.upperElementCue,
         dom.upperElementImagery,
-        state.current.elementUpper
+        state.current.elementUpper,
+        state.current.elementUpperCueIdx
       );
       applySlotElement(
         dom.lowerElementSlot,
@@ -790,7 +910,8 @@
         dom.lowerElementName,
         dom.lowerElementCue,
         dom.lowerElementImagery,
-        state.current.elementLower
+        state.current.elementLower,
+        state.current.elementLowerCueIdx
       );
       if (mutated.has('elementUpper')) triggerMutationPulse(dom.upperElementSlot);
       if (mutated.has('elementLower')) triggerMutationPulse(dom.lowerElementSlot);
@@ -806,7 +927,9 @@
 
     const activeDyn = PROMPT_DB.dynamics[state.current.dynamic];
     dom.dynamicValue.textContent = activeDyn.name;
-    if (dom.dynamicCue) dom.dynamicCue.textContent = activeDyn.cue;
+    if (dom.dynamicCue) {
+      dom.dynamicCue.textContent = activeDyn.cues[state.current.dynamicCueIdx % activeDyn.cues.length];
+    }
     if (mutated.has('dynamic')) triggerMutationPulse(dom.dynamicCard);
 
     dom.wildcardCard.hidden = !state.wildcardEnabled;
@@ -1117,7 +1240,7 @@
 
         const cue = document.createElement('div');
         cue.className = 'el-guide-cue';
-        cue.textContent = `${el.cue} · ${el.imagery}`;
+        cue.textContent = `${el.cue} · ${el.imagery.length} rotating cues`;
 
         const sensory = document.createElement('p');
         sensory.className = 'el-guide-sensory';
@@ -1140,12 +1263,17 @@
         loadBtn.addEventListener('click', () => {
           pushHistorySnapshot();
           if (state.mode === 'single') {
+            const avoid = state.current.element === idx ? state.current.elementCueIdx : null;
             state.current.element = idx;
+            state.current.elementCueIdx = nextElementCueIdx(idx, avoid);
             renderCards(['element']);
           } else {
+            const avoid = state.current.elementUpper === idx ? state.current.elementUpperCueIdx : null;
             state.current.elementUpper = idx;
+            state.current.elementUpperCueIdx = nextElementCueIdx(idx, avoid);
             if (state.current.elementLower === idx) {
               state.current.elementLower = dealFromBag('elements', [idx]);
+              state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
             }
             renderCards(['elementUpper', 'elementLower']);
           }
@@ -1178,7 +1306,7 @@
 
         const cue = document.createElement('p');
         cue.className = 'dyn-guide-cue';
-        cue.textContent = dyn.cue;
+        cue.textContent = `${dyn.cues[0]} (${dyn.cues.length} rotating cues)`;
 
         const ul = document.createElement('ul');
         ul.className = 'dyn-guide-examples';
@@ -1196,7 +1324,9 @@
         loadBtn.textContent = `Try ${dyn.name} ↑`;
         loadBtn.addEventListener('click', () => {
           pushHistorySnapshot();
+          const avoid = state.current.dynamic === idx ? state.current.dynamicCueIdx : null;
           state.current.dynamic = idx;
+          state.current.dynamicCueIdx = nextDynamicCueIdx(idx, avoid);
           renderCards(['dynamic']);
           dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
@@ -1251,22 +1381,26 @@
   function mutateSlot(slotKey) {
     if (slotKey === 'element') {
       state.current.element = dealFromBag('elements', [state.current.element]);
+      state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     } else if (slotKey === 'elementUpper') {
       state.current.elementUpper = dealFromBag('elements', [
         state.current.elementLower,
         state.current.elementUpper
       ]);
+      state.current.elementUpperCueIdx = nextElementCueIdx(state.current.elementUpper);
     } else if (slotKey === 'elementLower') {
       state.current.elementLower = dealFromBag('elements', [
         state.current.elementUpper,
         state.current.elementLower
       ]);
+      state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
     } else if (slotKey === 'connection') {
       state.current.connection = dealFromBag('connections', [state.current.connection]);
     } else if (slotKey === 'bodyCenter') {
       state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
     } else if (slotKey === 'dynamic') {
       state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+      state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
     } else if (slotKey === 'wildcard') {
       state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
     }
@@ -1309,7 +1443,9 @@
       const nextUpper = dealFromBag('elements', [state.current.elementUpper]);
       const nextLower = dealFromBag('elements', [nextUpper, state.current.elementLower]);
       state.current.elementUpper = nextUpper;
+      state.current.elementUpperCueIdx = nextElementCueIdx(nextUpper);
       state.current.elementLower = nextLower;
+      state.current.elementLowerCueIdx = nextElementCueIdx(nextLower);
     }
 
     slotsToMutate.forEach((slot) => {
@@ -1371,8 +1507,10 @@
     state.arc.subStep = 0;
 
     state.current.element = 0;
+    state.current.elementCueIdx = nextElementCueIdx(0);
     state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
     state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+    state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
 
     state.durationMode = 'arc';
     dom.durationBtns.forEach((btn) => {
@@ -1435,6 +1573,7 @@
 
     pushHistorySnapshot();
     state.current.element = state.arc.elementIndex;
+    state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     const mutated = ['element'];
     if (!state.locks.bodyCenter) {
       state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
@@ -1442,6 +1581,7 @@
     }
     if (!state.locks.dynamic) {
       state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+      state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
       mutated.push('dynamic');
     }
     if (state.wildcardEnabled && !state.locks.wildcard) {
@@ -1487,11 +1627,13 @@
     if (newMode === 'fusion' || newMode === 'partner') {
       if (prevMode === 'single') {
         state.current.elementUpper = state.current.element;
+        state.current.elementUpperCueIdx = state.current.elementCueIdx;
         state.locks.elementUpper = state.locks.element;
         state.locks.elementLower = false;
       }
       if (state.current.elementLower === state.current.elementUpper) {
         state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+        state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
       }
       mutated.push('elementUpper', 'elementLower');
 
@@ -1509,6 +1651,7 @@
       }
     } else {
       state.current.element = state.current.elementUpper;
+      state.current.elementCueIdx = state.current.elementUpperCueIdx;
       state.locks.element = state.locks.elementUpper;
       mutated.push('element');
     }
@@ -1617,10 +1760,14 @@
     state.history = [];
 
     state.current.element = dealFromBag('elements', [state.current.element]);
+    state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     state.current.elementUpper = state.current.element;
+    state.current.elementUpperCueIdx = state.current.elementCueIdx;
     state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+    state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
     state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
     state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+    state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
     state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
     state.current.connection = dealFromBag('connections', [state.current.connection]);
 
@@ -2191,10 +2338,14 @@
     }
 
     state.current.element = dealFromBag('elements');
+    state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     state.current.elementUpper = state.current.element;
+    state.current.elementUpperCueIdx = state.current.elementCueIdx;
     state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+    state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
     state.current.bodyCenter = dealFromBag('bodyCenters');
     state.current.dynamic = dealFromBag('dynamics');
+    state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
     state.current.wildcard = dealFromBag('wildcards');
     state.current.connection = dealFromBag('connections');
 
