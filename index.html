@@ -39,10 +39,20 @@
     <div class="deck-viewport" id="deckTop">
       <!-- MIRROR MODE NON-OVERLAPPING TOP HUD -->
       <div class="mirror-hud" id="mirrorHud" hidden>
-        <div class="mirror-timer-pill" id="mirrorTimerPill" hidden aria-live="off">
+        <button
+          type="button"
+          class="mirror-timer-pill"
+          id="mirrorTimerPill"
+          hidden
+          aria-live="off"
+          aria-label="Pause or resume timer"
+          title="Tap to pause or resume timer"
+        >
           <span class="mirror-timer-dot" aria-hidden="true"></span>
+          <span class="mirror-arc-label" id="mirrorArcLabel" hidden></span>
           <span id="mirrorTimerCountdown">0:30</span>
-        </div>
+          <span class="mirror-timer-state" id="mirrorTimerState">Pause</span>
+        </button>
         <button
           type="button"
           class="mirror-exit-btn"

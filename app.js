@@ -383,7 +383,9 @@
       wildcards: [],
       connections: [],
       evolveSlots: [],
-      cueBags: {}
+      cueBags: {},
+      lastCueByKey: {},
+      lastEvolvedSlot: null
     },
 
     history: [],
@@ -398,7 +400,8 @@
     timer: {
       totalMs: 30000,
       remainingMs: 30000,
-      lastTickTime: null,
+      nextShiftAt: null,
+      intervalId: null,
       rafId: null,
       warningFired: false
     },
@@ -491,7 +494,9 @@
     // Mirror Mode HUD
     mirrorHud: document.getElementById('mirrorHud'),
     mirrorTimerPill: document.getElementById('mirrorTimerPill'),
+    mirrorArcLabel: document.getElementById('mirrorArcLabel'),
     mirrorTimerCountdown: document.getElementById('mirrorTimerCountdown'),
+    mirrorTimerState: document.getElementById('mirrorTimerState'),
     exitMirrorBtn: document.getElementById('exitMirrorBtn'),
 
     // Timer Bar
@@ -581,6 +586,12 @@
     return copy;
   }
 
+  function scrollToSection(el) {
+    if (!el) return;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY);
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+
   function getEligibleIndices(category, { preferPartnerOnly = false } = {}) {
     const excludedSet = state.excluded[category];
     const indices = [];
@@ -603,6 +614,20 @@
           indices.push(idx);
         }
       });
+
+      // If partner-only wildcards are all muted, fall back to active solo wildcards first
+      if (indices.length === 0 && preferPartnerOnly) {
+        PROMPT_DB.wildcards.forEach((wc, idx) => {
+          if (!excludedSet.has(wc.text) && wc.scope === 'solo') indices.push(idx);
+        });
+      }
+
+      // Final fallback respects Solo vs Partner scope (never leaks partner wildcards into Solo)
+      if (indices.length === 0) {
+        PROMPT_DB.wildcards.forEach((wc, idx) => {
+          if (includePartner || wc.scope === 'solo') indices.push(idx);
+        });
+      }
     } else {
       PROMPT_DB[category].forEach((label, idx) => {
         if (!excludedSet.has(label)) indices.push(idx);
@@ -617,14 +642,19 @@
 
   function dealFromBag(category, avoidIndices = [], options = {}) {
     const eligible = getEligibleIndices(category, options);
-    const eligibleSet = new Set(eligible);
+    const forbidSet = new Set(
+      (options.forbidIndices || []).filter((i) => i !== null && i !== undefined)
+    );
+    const allowed = eligible.filter((idx) => !forbidSet.has(idx));
+    const pool = allowed.length > 0 ? allowed : eligible;
+    const poolSet = new Set(pool);
     const avoidSet = new Set(avoidIndices.filter((i) => i !== null && i !== undefined));
 
-    let bag = state.bags[category].filter((idx) => eligibleSet.has(idx));
+    let bag = state.bags[category].filter((idx) => poolSet.has(idx));
     let pickPos = bag.findIndex((idx) => !avoidSet.has(idx));
 
     if (pickPos === -1) {
-      bag = shuffleArray(eligible);
+      bag = shuffleArray(pool);
       if (bag.length > 1 && avoidSet.has(bag[0])) {
         const swapPos = bag.findIndex((idx) => !avoidSet.has(idx));
         if (swapPos > 0) {
@@ -642,17 +672,22 @@
 
   function dealCueIndex(bagKey, poolLength, avoidIdx = null) {
     if (poolLength <= 1) return 0;
+    const effectiveAvoid =
+      avoidIdx !== null && avoidIdx !== undefined
+        ? avoidIdx
+        : (state.bags.lastCueByKey[bagKey] ?? null);
     let bag = state.bags.cueBags[bagKey] || [];
-    let pickPos = bag.findIndex((i) => i !== avoidIdx);
+    let pickPos = bag.findIndex((i) => i !== effectiveAvoid);
     if (pickPos === -1) {
       bag = shuffleArray(Array.from({ length: poolLength }, (_, i) => i));
-      if (bag.length > 1 && bag[0] === avoidIdx) {
+      if (bag.length > 1 && bag[0] === effectiveAvoid) {
         [bag[0], bag[1]] = [bag[1], bag[0]];
       }
       pickPos = 0;
     }
     const [chosen] = bag.splice(pickPos, 1);
     state.bags.cueBags[bagKey] = bag;
+    state.bags.lastCueByKey[bagKey] = chosen;
     return chosen;
   }
 
@@ -685,19 +720,57 @@
     typeof window.SpeechSynthesisUtterance !== 'undefined';
 
   let voiceDelayTimer = null;
+  let speechSpeakTimer = null;
+  let speechPrimed = false;
 
-  function speakText(text, delayMs = 0) {
-    if (!speechSupported || !text) return;
+  function cancelSpeech() {
     clearTimeout(voiceDelayTimer);
-
-    const run = () => {
+    clearTimeout(speechSpeakTimer);
+    if (speechSupported) {
       try {
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.96;
-        utterance.pitch = 1.0;
-        utterance.volume = 0.95;
-        window.speechSynthesis.speak(utterance);
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  function primeSpeech() {
+    if (!speechSupported || speechPrimed || !state.prefs.voiceEnabled) return;
+    speechPrimed = true;
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // Ignore
+    }
+  }
+
+  function speakText(text, delayMs = 0, { force = false } = {}) {
+    if (!speechSupported || !text) return;
+    if (!force && !state.prefs.voiceEnabled) return;
+    clearTimeout(voiceDelayTimer);
+    clearTimeout(speechSpeakTimer);
+
+    const run = () => {
+      if (!force && !state.prefs.voiceEnabled) return;
+      try {
+        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        window.speechSynthesis.cancel();
+        const doSpeak = () => {
+          if (!force && !state.prefs.voiceEnabled) return;
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 0.96;
+          utterance.pitch = 1.0;
+          utterance.volume = 0.95;
+          window.speechSynthesis.speak(utterance);
+        };
+        if (wasBusy) {
+          speechSpeakTimer = setTimeout(doSpeak, 40);
+        } else {
+          doSpeak();
+        }
       } catch {
         // Ignore
       }
@@ -760,9 +833,10 @@
   // 6. Screen Wake Lock
   // --------------------------------------------------------------------------
   let wakeLockSentinel = null;
+  let wakeLockBlocked = false;
 
   async function syncWakeLock() {
-    if (!('wakeLock' in navigator)) return;
+    if (!('wakeLock' in navigator) || wakeLockBlocked) return;
     const shouldStayAwake =
       document.visibilityState === 'visible' &&
       ((state.timerEnabled && state.timerRunning) || state.mirrorMode || state.soundtrackEnabled);
@@ -779,8 +853,10 @@
         await wakeLockSentinel.release();
         wakeLockSentinel = null;
       }
-    } catch {
-      // Ignore
+    } catch (err) {
+      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+        wakeLockBlocked = true;
+      }
     }
   }
 
@@ -992,10 +1068,15 @@
 
   function undoDraw() {
     if (state.history.length === 0) return;
+    cancelSpeech();
     const prev = state.history.pop();
     state.current = { ...prev.current };
 
     if (prev.mode !== state.mode) {
+      if (state.arc.active && prev.mode !== 'single') {
+        state.arc.active = false;
+        renderArcStatus();
+      }
       state.mode = prev.mode;
       dom.appShell.dataset.mode = prev.mode;
       syncModeButtonsUI();
@@ -1047,6 +1128,7 @@
         sig,
         mode: state.mode,
         wildcardEnabled: state.wildcardEnabled,
+        connectionVisible: isConnectionVisible(),
         current: { ...state.current },
         title: state.mode === 'partner' ? `Partner: ${title}` : state.mode === 'fusion' ? `Fusion: ${title}` : title,
         subtitle: subParts.join(' • ')
@@ -1063,9 +1145,25 @@
 
   function loadSavedCombo(combo) {
     pushHistorySnapshot();
+    if (state.arc.active && combo.mode !== 'single') {
+      state.arc.active = false;
+      renderArcStatus();
+    }
     state.mode = combo.mode;
     dom.appShell.dataset.mode = combo.mode;
     syncModeButtonsUI();
+
+    if (combo.mode === 'partner') {
+      const savedHadConnection =
+        combo.connectionVisible !== undefined
+          ? Boolean(combo.connectionVisible)
+          : String(combo.sig || '').includes('|C:');
+      if (state.prefs.partnerConnectionEnabled !== savedHadConnection) {
+        state.prefs.partnerConnectionEnabled = savedHadConnection;
+        savePrefs();
+        renderStudioStripUI();
+      }
+    }
 
     state.wildcardEnabled = Boolean(combo.wildcardEnabled);
     dom.appShell.dataset.wildcard = state.wildcardEnabled ? 'on' : 'off';
@@ -1074,7 +1172,10 @@
 
     state.current = { ...state.current, ...combo.current };
     renderCards(['element', 'elementUpper', 'elementLower', 'connection', 'bodyCenter', 'dynamic', 'wildcard']);
-    dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (state.timerEnabled && !state.arc.active) {
+      resetTimerInterval();
+    }
+    scrollToSection(dom.deckTop);
   }
 
   function renderHistoryAndStarUI() {
@@ -1162,8 +1263,16 @@
           if (set.has(label)) {
             set.delete(label);
           } else {
-            const activeRemaining = group.items.length - set.size;
-            if (activeRemaining <= group.minActive) return;
+            if (group.key === 'wildcards') {
+              const wcItem = PROMPT_DB.wildcards.find((w) => w.text === label);
+              const targetScope = wcItem ? wcItem.scope : 'solo';
+              const scopeItems = PROMPT_DB.wildcards.filter((w) => w.scope === targetScope);
+              const scopeActiveRemaining = scopeItems.filter((w) => !set.has(w.text)).length;
+              if (scopeActiveRemaining <= 1) return;
+            } else {
+              const activeRemaining = group.items.length - set.size;
+              if (activeRemaining <= group.minActive) return;
+            }
             set.add(label);
           }
           clearAllBags();
@@ -1188,14 +1297,21 @@
     const mutated = [];
     if (state.excluded.elements.has(PROMPT_DB.elements[state.current.element].name)) {
       state.current.element = dealFromBag('elements');
+      state.current.elementCueIdx = nextElementCueIdx(state.current.element);
       mutated.push('element');
     }
     if (state.excluded.elements.has(PROMPT_DB.elements[state.current.elementUpper].name)) {
-      state.current.elementUpper = dealFromBag('elements', [state.current.elementLower]);
+      state.current.elementUpper = dealFromBag('elements', [], {
+        forbidIndices: [state.current.elementLower]
+      });
+      state.current.elementUpperCueIdx = nextElementCueIdx(state.current.elementUpper);
       mutated.push('elementUpper');
     }
     if (state.excluded.elements.has(PROMPT_DB.elements[state.current.elementLower].name)) {
-      state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+      state.current.elementLower = dealFromBag('elements', [], {
+        forbidIndices: [state.current.elementUpper]
+      });
+      state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
       mutated.push('elementLower');
     }
     if (state.excluded.bodyCenters.has(PROMPT_DB.bodyCenters[state.current.bodyCenter])) {
@@ -1204,10 +1320,13 @@
     }
     if (state.excluded.dynamics.has(PROMPT_DB.dynamics[state.current.dynamic].name)) {
       state.current.dynamic = dealFromBag('dynamics');
+      state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
       mutated.push('dynamic');
     }
     if (state.excluded.wildcards.has(PROMPT_DB.wildcards[state.current.wildcard].text)) {
-      state.current.wildcard = dealFromBag('wildcards');
+      state.current.wildcard = dealFromBag('wildcards', [], {
+        preferPartnerOnly: state.mode === 'partner'
+      });
       mutated.push('wildcard');
     }
     if (state.excluded.connections.has(PROMPT_DB.connections[state.current.connection])) {
@@ -1263,21 +1382,28 @@
         loadBtn.addEventListener('click', () => {
           pushHistorySnapshot();
           if (state.mode === 'single') {
+            if (state.arc.active) {
+              state.arc.active = false;
+              renderArcStatus();
+            }
             const avoid = state.current.element === idx ? state.current.elementCueIdx : null;
             state.current.element = idx;
             state.current.elementCueIdx = nextElementCueIdx(idx, avoid);
             renderCards(['element']);
+          } else if (state.current.elementLower === idx && state.locks.elementLower) {
+            state.current.elementLowerCueIdx = nextElementCueIdx(idx, state.current.elementLowerCueIdx);
+            renderCards(['elementLower']);
           } else {
             const avoid = state.current.elementUpper === idx ? state.current.elementUpperCueIdx : null;
             state.current.elementUpper = idx;
             state.current.elementUpperCueIdx = nextElementCueIdx(idx, avoid);
             if (state.current.elementLower === idx) {
-              state.current.elementLower = dealFromBag('elements', [idx]);
+              state.current.elementLower = dealFromBag('elements', [], { forbidIndices: [idx] });
               state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
             }
             renderCards(['elementUpper', 'elementLower']);
           }
-          dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          scrollToSection(dom.deckTop);
         });
         foot.appendChild(loadBtn);
 
@@ -1328,7 +1454,7 @@
           state.current.dynamic = idx;
           state.current.dynamicCueIdx = nextDynamicCueIdx(idx, avoid);
           renderCards(['dynamic']);
-          dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          scrollToSection(dom.deckTop);
         });
         foot.appendChild(loadBtn);
 
@@ -1366,7 +1492,7 @@
   function getUnlockedActiveSlots() {
     const slots = [];
     if (state.mode === 'single') {
-      if (!state.locks.element) slots.push('element');
+      if (!state.locks.element && !state.arc.active) slots.push('element');
     } else {
       if (!state.locks.elementUpper) slots.push('elementUpper');
       if (!state.locks.elementLower) slots.push('elementLower');
@@ -1383,16 +1509,14 @@
       state.current.element = dealFromBag('elements', [state.current.element]);
       state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     } else if (slotKey === 'elementUpper') {
-      state.current.elementUpper = dealFromBag('elements', [
-        state.current.elementLower,
-        state.current.elementUpper
-      ]);
+      state.current.elementUpper = dealFromBag('elements', [state.current.elementUpper], {
+        forbidIndices: [state.current.elementLower]
+      });
       state.current.elementUpperCueIdx = nextElementCueIdx(state.current.elementUpper);
     } else if (slotKey === 'elementLower') {
-      state.current.elementLower = dealFromBag('elements', [
-        state.current.elementUpper,
-        state.current.elementLower
-      ]);
+      state.current.elementLower = dealFromBag('elements', [state.current.elementLower], {
+        forbidIndices: [state.current.elementUpper]
+      });
       state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
     } else if (slotKey === 'connection') {
       state.current.connection = dealFromBag('connections', [state.current.connection]);
@@ -1402,7 +1526,9 @@
       state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
       state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
     } else if (slotKey === 'wildcard') {
-      state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
+      state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard], {
+        preferPartnerOnly: state.mode === 'partner'
+      });
     }
   }
 
@@ -1410,13 +1536,20 @@
     let bag = state.bags.evolveSlots.filter((s) => unlockedSlots.includes(s));
     if (bag.length === 0) {
       bag = shuffleArray(unlockedSlots);
+      if (bag.length > 1 && bag[0] === state.bags.lastEvolvedSlot) {
+        [bag[0], bag[1]] = [bag[1], bag[0]];
+      }
     }
     const chosen = bag.shift();
     state.bags.evolveSlots = bag;
+    state.bags.lastEvolvedSlot = chosen;
     return chosen;
   }
 
   function drawShift({ fromTimer = false, forceSlots = null } = {}) {
+    clearTimeout(allLockedToastTimer);
+    dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
+
     const unlockedSlots = forceSlots
       ? forceSlots.filter((s) => !state.locks[s])
       : getUnlockedActiveSlots();
@@ -1432,7 +1565,29 @@
     if (forceSlots) {
       slotsToMutate = unlockedSlots;
     } else if (state.prefs.evolveMode) {
-      slotsToMutate = [pickNextEvolveSlot(unlockedSlots)];
+      let candidates = unlockedSlots.slice();
+      const eligibleEls = getEligibleIndices('elements');
+      if (state.mode !== 'single' && eligibleEls.length <= 2) {
+        const upperUnlocked = candidates.includes('elementUpper');
+        const lowerUnlocked = candidates.includes('elementLower');
+        // If only 1 dual slot is unlocked with only 2 elements, it cannot change without duplicating the locked half
+        if (upperUnlocked !== lowerUnlocked) {
+          const filtered = candidates.filter((s) => s !== 'elementUpper' && s !== 'elementLower');
+          if (filtered.length > 0) candidates = filtered;
+        }
+      }
+      const picked = pickNextEvolveSlot(candidates);
+      if (
+        state.mode !== 'single' &&
+        eligibleEls.length <= 2 &&
+        (picked === 'elementUpper' || picked === 'elementLower') &&
+        candidates.includes('elementUpper') &&
+        candidates.includes('elementLower')
+      ) {
+        slotsToMutate = ['elementUpper', 'elementLower'];
+      } else {
+        slotsToMutate = [picked];
+      }
     } else {
       slotsToMutate = unlockedSlots;
     }
@@ -1441,7 +1596,9 @@
       slotsToMutate.includes('elementUpper') && slotsToMutate.includes('elementLower');
     if (hasBothDual) {
       const nextUpper = dealFromBag('elements', [state.current.elementUpper]);
-      const nextLower = dealFromBag('elements', [nextUpper, state.current.elementLower]);
+      const nextLower = dealFromBag('elements', [state.current.elementLower], {
+        forbidIndices: [nextUpper]
+      });
       state.current.elementUpper = nextUpper;
       state.current.elementUpperCueIdx = nextElementCueIdx(nextUpper);
       state.current.elementLower = nextLower;
@@ -1477,10 +1634,18 @@
     dom.appShell.dataset.arc = state.arc.active ? 'on' : 'off';
     dom.arcStatusPill.hidden = !state.arc.active;
     dom.startArcBtn.classList.toggle('is-active', state.arc.active);
+    dom.startArcBtn.setAttribute('aria-pressed', String(state.arc.active));
+    if (dom.mirrorArcLabel) {
+      dom.mirrorArcLabel.hidden = !state.arc.active;
+    }
     if (!state.arc.active) return;
 
     const el = PROMPT_DB.elements[state.arc.elementIndex];
-    dom.arcStepLabel.textContent = `${el.name} ${state.arc.elementIndex + 1}/5`;
+    const stepText = `${el.name} ${state.arc.elementIndex + 1}/5`;
+    dom.arcStepLabel.textContent = stepText;
+    if (dom.mirrorArcLabel) {
+      dom.mirrorArcLabel.textContent = stepText;
+    }
 
     dom.arcDots.innerHTML = '';
     PROMPT_DB.elements.forEach((item, idx) => {
@@ -1495,6 +1660,10 @@
   }
 
   function startElementalArc() {
+    pushHistorySnapshot();
+    clearTimeout(allLockedToastTimer);
+    dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
+
     if (state.mode !== 'single') {
       state.mode = 'single';
       dom.appShell.dataset.mode = 'single';
@@ -1508,11 +1677,24 @@
 
     state.current.element = 0;
     state.current.elementCueIdx = nextElementCueIdx(0);
-    state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
-    state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
-    state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
+    const mutated = ['element'];
+
+    if (!state.locks.bodyCenter) {
+      state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
+      mutated.push('bodyCenter');
+    }
+    if (!state.locks.dynamic) {
+      state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+      state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
+      mutated.push('dynamic');
+    }
+    if (state.wildcardEnabled && !state.locks.wildcard) {
+      state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
+      mutated.push('wildcard');
+    }
 
     state.durationMode = 'arc';
+    state.tapTimestamps = [];
     dom.durationBtns.forEach((btn) => {
       const active = btn.dataset.duration === 'arc';
       btn.classList.toggle('is-active', active);
@@ -1530,13 +1712,14 @@
     }
 
     renderArcStatus();
-    renderCards(['element', 'bodyCenter', 'dynamic']);
+    renderCards(mutated);
 
     if (AudioEngine) {
       AudioEngine.ensureContext();
+      AudioEngine.setCustomBpm(null);
       AudioEngine.playElementChime('Earth', 0.9);
     }
-    announceChangedPrompts(['element', 'bodyCenter', 'dynamic'], { afterChime: true });
+    announceChangedPrompts(mutated, { afterChime: true });
 
     resetTimerInterval();
     setTimerRunning(true);
@@ -1565,13 +1748,15 @@
         speakText('Five minute warm up complete.', 320);
       }
       dom.drawBtnLabel.textContent = 'WARM-UP COMPLETE';
-      setTimeout(() => {
+      clearTimeout(allLockedToastTimer);
+      allLockedToastTimer = setTimeout(() => {
         dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
       }, 2800);
       return false;
     }
 
     pushHistorySnapshot();
+    state.locks.element = false;
     state.current.element = state.arc.elementIndex;
     state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     const mutated = ['element'];
@@ -1632,7 +1817,9 @@
         state.locks.elementLower = false;
       }
       if (state.current.elementLower === state.current.elementUpper) {
-        state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
+        state.current.elementLower = dealFromBag('elements', [], {
+          forbidIndices: [state.current.elementUpper]
+        });
         state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
       }
       mutated.push('elementUpper', 'elementLower');
@@ -1747,24 +1934,18 @@
     dom.appShell.dataset.mode = 'single';
     syncModeButtonsUI();
 
-    clearTimeout(voiceDelayTimer);
-    if (speechSupported) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // Ignore
-      }
-    }
+    cancelSpeech();
 
     clearAllBags();
     state.history = [];
+    state.tapTimestamps = [];
 
     state.current.element = dealFromBag('elements', [state.current.element]);
     state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     state.current.elementUpper = state.current.element;
     state.current.elementUpperCueIdx = state.current.elementCueIdx;
-    state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
-    state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
+    state.current.elementLower = state.current.elementUpper;
+    state.current.elementLowerCueIdx = state.current.elementUpperCueIdx;
     state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
     state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
     state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
@@ -1891,7 +2072,11 @@
       cancelAnimationFrame(state.timer.rafId);
       state.timer.rafId = null;
     }
-    state.timer.lastTickTime = null;
+    if (state.timer.intervalId !== null) {
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+    }
+    state.timer.nextShiftAt = null;
   }
 
   function resetTimerInterval() {
@@ -1899,79 +2084,112 @@
     state.timer.totalMs = nextMs;
     state.timer.remainingMs = nextMs;
     state.timer.warningFired = false;
-    state.timer.lastTickTime = state.timerRunning ? performance.now() : null;
+    state.timer.nextShiftAt = state.timerRunning ? Date.now() + nextMs : null;
     setWarningVisual(false);
     renderTimerVisuals();
   }
 
-  function tickTimer(now) {
+  function checkTimerProgress() {
     if (!state.timerEnabled || !state.timerRunning) {
       stopTimerLoop();
-      return;
+      return false;
     }
 
-    if (state.timer.lastTickTime === null) {
-      state.timer.lastTickTime = now;
+    const nowMs = Date.now();
+    if (state.timer.nextShiftAt === null) {
+      state.timer.nextShiftAt = nowMs + Math.max(0, state.timer.remainingMs);
     }
 
-    const elapsed = now - state.timer.lastTickTime;
-    state.timer.lastTickTime = now;
-    state.timer.remainingMs -= elapsed;
+    const rawRemaining = state.timer.nextShiftAt - nowMs;
+    state.timer.remainingMs = Math.max(0, rawRemaining);
 
     if (
       state.prefs.warningEnabled &&
       !state.timer.warningFired &&
-      state.timer.remainingMs <= 3000 &&
-      state.timer.remainingMs > 0
+      rawRemaining <= 3000 &&
+      rawRemaining > 0
     ) {
       state.timer.warningFired = true;
       setWarningVisual(true);
       if (AudioEngine) AudioEngine.playWarningPreCue();
     }
 
-    if (state.timer.remainingMs <= 0) {
+    if (rawRemaining <= 0) {
       setWarningVisual(false);
 
       if (state.arc.active) {
         const keepGoing = advanceArcStep();
         if (!keepGoing) {
+          state.timer.remainingMs = 0;
           renderTimerVisuals();
-          return;
+          return false;
         }
       } else {
         drawShift({ fromTimer: true });
       }
 
       const nextMs = getIntervalDurationMs();
+      const isPhrase = state.durationMode === '4x8' || state.durationMode === '8x8';
+      const overshoot = isPhrase ? Math.min(nextMs - 50, Math.max(0, -rawRemaining)) : 0;
       state.timer.totalMs = nextMs;
-      state.timer.remainingMs = nextMs;
+      state.timer.remainingMs = nextMs - overshoot;
       state.timer.warningFired = false;
-      state.timer.lastTickTime = now;
+      state.timer.nextShiftAt = Date.now() + state.timer.remainingMs;
     }
 
     renderTimerVisuals();
+    return true;
+  }
+
+  function tickTimer() {
+    if (!checkTimerProgress()) return;
     state.timer.rafId = requestAnimationFrame(tickTimer);
   }
 
   function setTimerRunning(running) {
+    if (running && state.timerEnabled && state.durationMode === 'arc' && !state.arc.active) {
+      startElementalArc();
+      return;
+    }
+
+    if (!running && state.timer.nextShiftAt !== null) {
+      state.timer.remainingMs = Math.max(0, state.timer.nextShiftAt - Date.now());
+    }
+
     state.timerRunning = running;
     dom.playPauseBtn.classList.toggle('is-playing', running);
     dom.playPauseBtn.setAttribute('aria-label', running ? 'Pause timer' : 'Resume timer');
     dom.playPauseLabel.textContent = running ? 'Pause' : 'Play';
+    if (dom.mirrorTimerState) {
+      dom.mirrorTimerState.textContent = running ? 'Pause' : 'Play';
+    }
 
     if (running && state.timerEnabled) {
       if (AudioEngine) AudioEngine.ensureContext();
-      state.timer.lastTickTime = performance.now();
+      if (state.timer.remainingMs <= 0) {
+        state.timer.remainingMs = getIntervalDurationMs();
+        state.timer.totalMs = state.timer.remainingMs;
+      }
+      state.timer.nextShiftAt = Date.now() + state.timer.remainingMs;
+      if (state.timer.intervalId === null) {
+        state.timer.intervalId = setInterval(checkTimerProgress, 150);
+      }
       if (state.timer.rafId === null) {
         state.timer.rafId = requestAnimationFrame(tickTimer);
       }
     } else {
       stopTimerLoop();
+      renderTimerVisuals();
     }
     syncWakeLock();
   }
 
   function toggleTimerEnabled() {
+    if (!state.timerEnabled && state.durationMode === 'arc') {
+      startElementalArc();
+      return;
+    }
+
     state.timerEnabled = !state.timerEnabled;
     dom.appShell.dataset.timer = state.timerEnabled ? 'on' : 'off';
     dom.timerToggleBtn.setAttribute('aria-pressed', String(state.timerEnabled));
@@ -1981,11 +2199,15 @@
 
     if (state.timerEnabled) {
       if (AudioEngine) AudioEngine.ensureContext();
+      primeSpeech();
       resetTimerInterval();
       setTimerRunning(true);
     } else {
-      state.arc.active = false;
-      renderArcStatus();
+      if (state.arc.active || state.durationMode === 'arc') {
+        state.arc.active = false;
+        renderArcStatus();
+        setDurationMode('30');
+      }
       setWarningVisual(false);
       setTimerRunning(false);
     }
@@ -2001,6 +2223,7 @@
     renderArcStatus();
 
     state.durationMode = mode;
+    state.tapTimestamps = [];
     dom.durationBtns.forEach((btn) => {
       const active = btn.dataset.duration === mode;
       btn.classList.toggle('is-active', active);
@@ -2018,7 +2241,10 @@
   function handleTapBpm() {
     const now = performance.now();
     const last = state.tapTimestamps[state.tapTimestamps.length - 1];
-    if (last && now - last > 2400) {
+    if (last && now - last < 250) {
+      return;
+    }
+    if (last && now - last > 1600) {
       state.tapTimestamps = [];
     }
     state.tapTimestamps.push(now);
@@ -2030,12 +2256,17 @@
     setTimeout(() => dom.tapBpmBtn.classList.remove('is-tapped'), 110);
 
     if (state.tapTimestamps.length >= 2) {
-      let totalInterval = 0;
+      const intervals = [];
       for (let i = 1; i < state.tapTimestamps.length; i++) {
-        totalInterval += state.tapTimestamps[i] - state.tapTimestamps[i - 1];
+        intervals.push(state.tapTimestamps[i] - state.tapTimestamps[i - 1]);
       }
-      const avgMs = totalInterval / (state.tapTimestamps.length - 1);
-      const nextBpm = Math.max(55, Math.min(180, Math.round(60000 / avgMs)));
+      intervals.sort((a, b) => a - b);
+      const mid = Math.floor(intervals.length / 2);
+      const medianMs =
+        intervals.length % 2 === 1
+          ? intervals[mid]
+          : (intervals[mid - 1] + intervals[mid]) / 2;
+      const nextBpm = Math.max(55, Math.min(180, Math.round(60000 / medianMs)));
       state.bpm = nextBpm;
       dom.bpmValueLabel.textContent = `${state.bpm} BPM`;
       if (AudioEngine) AudioEngine.setCustomBpm(state.bpm);
@@ -2098,6 +2329,12 @@
     setMirrorMode(false);
   });
 
+  dom.mirrorTimerPill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setTimerRunning(!state.timerRunning);
+    e.currentTarget.blur();
+  });
+
   // Direct On-Page Studio Strip Listeners
   dom.soundtrackToggleBtn.addEventListener('click', (e) => {
     setSoundtrackEnabled(!state.soundtrackEnabled);
@@ -2110,6 +2347,14 @@
     dom.soundtrackVolumeValue.textContent = `${e.target.value}%`;
     if (AudioEngine) AudioEngine.setSoundtrackVolume(val);
     savePrefs();
+  });
+
+  dom.soundtrackVolumeSlider.addEventListener('change', (e) => {
+    e.currentTarget.blur();
+  });
+
+  dom.soundtrackVolumeSlider.addEventListener('pointerup', (e) => {
+    e.currentTarget.blur();
   });
 
   dom.evolveToggleBtn.addEventListener('click', (e) => {
@@ -2126,13 +2371,10 @@
     savePrefs();
     renderStudioStripUI();
     if (state.prefs.voiceEnabled) {
-      speakText('Voice callouts on');
+      speechPrimed = true;
+      speakText('Voice callouts on', 0, { force: true });
     } else {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // Ignore
-      }
+      cancelSpeech();
     }
     e.currentTarget.blur();
   });
@@ -2166,27 +2408,33 @@
   });
 
   dom.startArcBtn.addEventListener('click', (e) => {
-    startElementalArc();
+    if (state.arc.active) {
+      setDurationMode('30');
+      setTimerRunning(false);
+    } else {
+      primeSpeech();
+      startElementalArc();
+    }
     e.currentTarget.blur();
   });
 
   dom.jumpSavedBtn.addEventListener('click', (e) => {
-    dom.savedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(dom.savedSection);
     e.currentTarget.blur();
   });
 
   dom.jumpFilterBtn.addEventListener('click', (e) => {
-    dom.filterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(dom.filterSection);
     e.currentTarget.blur();
   });
 
   dom.jumpExamplesBtn.addEventListener('click', (e) => {
-    dom.movementGuideSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(dom.movementGuideSection);
     e.currentTarget.blur();
   });
 
   dom.jumpGuideBtn.addEventListener('click', (e) => {
-    dom.guideSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(dom.guideSection);
     e.currentTarget.blur();
   });
 
@@ -2215,13 +2463,26 @@
   });
 
   dom.backToStageBtn.addEventListener('click', (e) => {
-    dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(dom.deckTop);
     e.currentTarget.blur();
   });
 
   dom.filterNoFloorBtn.addEventListener('click', () => {
-    state.excluded.bodyCenters.add('Knees');
-    state.excluded.wildcards.add('Floor-bound (one point stays connected)');
+    const activeBodyCenters = PROMPT_DB.bodyCenters.filter(
+      (b) => !state.excluded.bodyCenters.has(b)
+    );
+    if (activeBodyCenters.length > 1 || !activeBodyCenters.includes('Knees')) {
+      state.excluded.bodyCenters.add('Knees');
+    }
+
+    const floorWc = 'Floor-bound (one point stays connected)';
+    const activeSoloWcs = PROMPT_DB.wildcards.filter(
+      (w) => w.scope === 'solo' && !state.excluded.wildcards.has(w.text)
+    );
+    if (activeSoloWcs.length > 1 || !activeSoloWcs.some((w) => w.text === floorWc)) {
+      state.excluded.wildcards.add(floorWc);
+    }
+
     clearAllBags();
     savePrefs();
     renderFilterPanel();
@@ -2270,6 +2531,7 @@
     if (e.target.closest('.lock-btn')) return;
 
     if (AudioEngine) AudioEngine.ensureContext();
+    primeSpeech();
     drawShift({ fromTimer: false });
   });
 
@@ -2283,9 +2545,11 @@
     e.currentTarget.blur();
   });
 
-  dom.drawBtn.addEventListener('click', () => {
+  dom.drawBtn.addEventListener('click', (e) => {
     if (AudioEngine) AudioEngine.ensureContext();
+    primeSpeech();
     drawShift({ fromTimer: false });
+    e.currentTarget.blur();
   });
 
   window.addEventListener('keydown', (e) => {
@@ -2294,13 +2558,16 @@
       return;
     }
 
-    const tag = document.activeElement?.tagName;
+    const activeEl = document.activeElement;
+    const tag = activeEl?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     if (e.code === 'Space' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if ((tag === 'BUTTON' || tag === 'A') && activeEl !== dom.drawBtn) return;
       e.preventDefault();
       dom.drawBtn.classList.add('is-pressed');
       if (AudioEngine) AudioEngine.ensureContext();
+      primeSpeech();
       drawShift({ fromTimer: false });
     } else if (e.code === 'KeyZ' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
       undoDraw();
@@ -2311,6 +2578,10 @@
     if (e.code === 'Space') {
       dom.drawBtn.classList.remove('is-pressed');
     }
+  });
+
+  window.addEventListener('blur', () => {
+    dom.drawBtn.classList.remove('is-pressed');
   });
 
   // --------------------------------------------------------------------------
@@ -2341,8 +2612,8 @@
     state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     state.current.elementUpper = state.current.element;
     state.current.elementUpperCueIdx = state.current.elementCueIdx;
-    state.current.elementLower = dealFromBag('elements', [state.current.elementUpper]);
-    state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
+    state.current.elementLower = state.current.elementUpper;
+    state.current.elementLowerCueIdx = state.current.elementUpperCueIdx;
     state.current.bodyCenter = dealFromBag('bodyCenters');
     state.current.dynamic = dealFromBag('dynamics');
     state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);

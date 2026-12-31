@@ -39,9 +39,12 @@
 
       // Organic sound-effect event scheduler (crackles, droplets, gusts, earth settling)
       this.sfxTimerId = null;
+      this.suspendTimerId = null;
+      this.lastChimeEndAt = 0;
 
       // Optional custom MP3 drop-in manifest + cache (for Suno tracks later)
       this.customManifestState = 'unknown';
+      this.manifestPromise = null;
       this.customTrackUrls = {};
       this.customTracks = {};
       ELEMENT_NAMES.forEach((name) => {
@@ -50,15 +53,23 @@
     }
 
     ensureContext() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!this.ctx) {
-        this.ctx = new AudioCtx();
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!this.ctx) {
+          this.ctx = new AudioCtx();
+        }
+        if (this.suspendTimerId !== null) {
+          clearTimeout(this.suspendTimerId);
+          this.suspendTimerId = null;
+        }
+        if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      } catch {
+        return null;
       }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
-      return this.ctx;
     }
 
     setChimeEnabled(enabled) {
@@ -93,6 +104,7 @@
       if (!this.chimeEnabled) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
+      this.lastChimeEndAt = Math.max(this.lastChimeEndAt, Date.now() + 2600);
 
       const now = ctx.currentTime;
       const master = ctx.createGain();
@@ -336,6 +348,10 @@
         const layerGain = ctx.createGain();
         layerGain.gain.setValueAtTime(0.0001, ctx.currentTime);
         layerGain.connect(this.soundtrackMaster);
+
+        const sfxReverbGain = ctx.createGain();
+        sfxReverbGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        sfxReverbGain.connect(this.reverbInput);
 
         const nodes = [];
 
@@ -603,7 +619,7 @@
           nodes.push(spaceSrc, spaceBp, spaceGain, breathFilter, breathGain, breathLfo, breathLfoDepth);
         }
 
-        this.layers[name] = { gain: layerGain, nodes };
+        this.layers[name] = { gain: layerGain, sfxReverb: sfxReverbGain, nodes };
       });
     }
 
@@ -613,6 +629,8 @@
     triggerSfxDetail(elementName, weight) {
       if (!this.ctx || !this.soundtrackMaster || weight <= 0.05) return;
       if (this.customTracks[elementName]?.status === 'ready') return;
+      const layer = this.layers[elementName];
+      if (!layer) return;
 
       const ctx = this.ctx;
       const now = ctx.currentTime + Math.random() * 0.18;
@@ -634,7 +652,7 @@
 
           const g = ctx.createGain();
           const dur = isPop ? 0.028 : 0.014;
-          const amp = (isPop ? 0.42 : 0.26) * (0.6 + Math.random() * 0.5) * weight;
+          const amp = (isPop ? 0.42 : 0.26) * (0.6 + Math.random() * 0.5);
 
           g.gain.setValueAtTime(0.0001, t);
           g.gain.linearRampToValueAtTime(amp, t + 0.002);
@@ -642,7 +660,7 @@
 
           src.connect(filter);
           filter.connect(g);
-          g.connect(this.soundtrackMaster);
+          g.connect(layer.gain);
           src.start(t, Math.random() * 3.5, dur + 0.01);
         }
       } else if (elementName === 'Water') {
@@ -657,12 +675,12 @@
           osc.frequency.exponentialRampToValueAtTime(baseFreq * (1.45 + Math.random() * 0.4), now + 0.055);
 
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.085 * weight, now + 0.007);
+          g.gain.linearRampToValueAtTime(0.085, now + 0.007);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
 
           osc.connect(g);
-          g.connect(this.reverbInput);
-          g.connect(this.soundtrackMaster);
+          g.connect(layer.sfxReverb);
+          g.connect(layer.gain);
           osc.start(now);
           osc.stop(now + 0.11);
         }
@@ -676,11 +694,11 @@
           osc.frequency.exponentialRampToValueAtTime(36, now + 0.28);
 
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.2 * weight, now + 0.04);
+          g.gain.linearRampToValueAtTime(0.2, now + 0.04);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
 
           osc.connect(g);
-          g.connect(this.soundtrackMaster);
+          g.connect(layer.gain);
           osc.start(now);
           osc.stop(now + 0.4);
         }
@@ -698,13 +716,13 @@
 
           const g = ctx.createGain();
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.24 * weight, now + 0.65);
+          g.gain.linearRampToValueAtTime(0.24, now + 0.65);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
 
           src.connect(bp);
           bp.connect(g);
-          g.connect(this.reverbInput);
-          g.connect(this.soundtrackMaster);
+          g.connect(layer.sfxReverb);
+          g.connect(layer.gain);
           src.start(now, Math.random() * 2.5, 1.95);
         }
       } else if (elementName === 'Aether') {
@@ -718,11 +736,11 @@
           osc.frequency.setValueAtTime(f, now);
 
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.04 * weight, now + 0.35);
+          g.gain.linearRampToValueAtTime(0.04, now + 0.35);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
 
           osc.connect(g);
-          g.connect(this.reverbInput);
+          g.connect(layer.sfxReverb);
           osc.start(now);
           osc.stop(now + 2.5);
         }
@@ -758,24 +776,27 @@
     // 6. Custom Suno MP3 Drop-In Manifest (Zero-404 Safe) & Layer Crossfading
     // ------------------------------------------------------------------------
     async loadCustomManifest() {
-      if (this.customManifestState !== 'unknown') return;
+      if (this.manifestPromise) return this.manifestPromise;
       this.customManifestState = 'loading';
-      try {
-        const res = await fetch('./audio/tracks.json');
-        if (!res.ok) {
+      this.manifestPromise = (async () => {
+        try {
+          const res = await fetch('./audio/tracks.json');
+          if (!res.ok) {
+            this.customManifestState = 'disabled';
+            return;
+          }
+          const data = await res.json();
+          if (data && data.enabled && data.tracks) {
+            this.customTrackUrls = data.tracks;
+            this.customManifestState = 'loaded';
+          } else {
+            this.customManifestState = 'disabled';
+          }
+        } catch {
           this.customManifestState = 'disabled';
-          return;
         }
-        const data = await res.json();
-        if (data && data.enabled && data.tracks) {
-          this.customTrackUrls = data.tracks;
-          this.customManifestState = 'loaded';
-        } else {
-          this.customManifestState = 'disabled';
-        }
-      } catch {
-        this.customManifestState = 'disabled';
-      }
+      })();
+      return this.manifestPromise;
     }
 
     async checkCustomMp3(elementName) {
@@ -798,9 +819,14 @@
           slot.status = 'none';
           return;
         }
-        const audioEl = new Audio(url);
-        audioEl.loop = true;
+        const audioEl = new Audio();
         audioEl.crossOrigin = 'anonymous';
+        audioEl.loop = true;
+        audioEl.src = url;
+        audioEl.addEventListener('error', () => {
+          slot.status = 'none';
+          this.applyElementMix();
+        });
         const source = ctx.createMediaElementSource(audioEl);
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.0001, ctx.currentTime);
@@ -839,10 +865,16 @@
         const synthLayer = this.layers[name];
 
         if (custom && custom.status === 'ready') {
-          if (synthLayer) synthLayer.gain.gain.setTargetAtTime(0.0001, now, 0.25);
+          if (synthLayer) {
+            synthLayer.gain.gain.setTargetAtTime(0.0001, now, 0.25);
+            synthLayer.sfxReverb.gain.setTargetAtTime(0.0001, now, 0.25);
+          }
           custom.gain.gain.setTargetAtTime(targetWeight, now, fadeTau);
           if (targetWeight > 0.01 && custom.audio.paused) {
-            custom.audio.play().catch(() => {});
+            custom.audio.play().catch(() => {
+              custom.status = 'none';
+              this.applyElementMix();
+            });
           } else if (targetWeight <= 0.01 && !custom.audio.paused) {
             setTimeout(() => {
               if (
@@ -855,6 +887,7 @@
           }
         } else if (synthLayer) {
           synthLayer.gain.gain.setTargetAtTime(targetWeight, now, fadeTau);
+          synthLayer.sfxReverb.gain.setTargetAtTime(targetWeight, now, fadeTau);
         }
       });
     }
@@ -872,6 +905,10 @@
 
     setSoundtrackEnabled(enabled) {
       this.soundtrackEnabled = Boolean(enabled);
+      if (this.suspendTimerId !== null) {
+        clearTimeout(this.suspendTimerId);
+        this.suspendTimerId = null;
+      }
       if (this.soundtrackEnabled) {
         const ctx = this.ensureContext();
         if (!ctx) return;
@@ -889,7 +926,18 @@
         if (this.soundtrackMaster && this.ctx) {
           const now = this.ctx.currentTime;
           this.soundtrackMaster.gain.cancelScheduledValues(now);
-          this.soundtrackMaster.gain.setTargetAtTime(0.0001, now, 0.25);
+          this.soundtrackMaster.gain.setTargetAtTime(0.0001, now, 0.18);
+          this.suspendTimerId = setTimeout(() => {
+            this.suspendTimerId = null;
+            if (
+              !this.soundtrackEnabled &&
+              this.ctx &&
+              this.ctx.state === 'running' &&
+              Date.now() > this.lastChimeEndAt
+            ) {
+              this.ctx.suspend().catch(() => {});
+            }
+          }, 900);
         }
         this.applyElementMix();
       }
