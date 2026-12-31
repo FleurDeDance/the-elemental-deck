@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elemental-deck-v16';
+const CACHE_NAME = 'elemental-deck-v17';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,11 +10,11 @@ const CORE_ASSETS = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './assets/earth.svg',
-  './assets/water.svg',
-  './assets/fire.svg',
-  './assets/air.svg',
-  './assets/aether.svg'
+  './assets/earth.jpg',
+  './assets/water.jpg',
+  './assets/fire.jpg',
+  './assets/air.jpg',
+  './assets/aether.jpg'
 ];
 
 self.addEventListener('install', (event) => {

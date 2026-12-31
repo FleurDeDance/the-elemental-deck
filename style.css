@@ -845,6 +845,7 @@ code {
 .element-slot {
   --slot-color: var(--active-accent);
   --slot-rgb: var(--active-accent-rgb);
+  --slot-art: none;
 
   position: relative;
   flex: 1 1 0;
@@ -853,20 +854,53 @@ code {
   flex-direction: column;
   padding: clamp(14px, 2.2vh, 26px) clamp(16px, 2.2vw, 28px);
   border-radius: var(--radius-card);
-  background:
+  background-color: #141720;
+  background-image:
     radial-gradient(
       115% 95% at 10% 10%,
       rgba(var(--slot-rgb), 0.24) 0%,
-      rgba(var(--slot-rgb), 0.07) 48%,
-      rgba(19, 22, 30, 0.96) 100%
+      rgba(var(--slot-rgb), 0.06) 46%,
+      rgba(19, 22, 30, 0) 100%
     ),
-    #141720;
+    linear-gradient(
+      96deg,
+      rgba(15, 17, 21, 0.90) 0%,
+      rgba(15, 17, 21, 0.78) 38%,
+      rgba(15, 17, 21, 0.42) 70%,
+      rgba(15, 17, 21, 0.26) 100%
+    ),
+    var(--slot-art);
+  background-position: center, center, right 40%;
+  background-size: 100% 100%, 100% 100%, cover;
+  background-repeat: no-repeat;
   border: 1px solid rgba(var(--slot-rgb), 0.42);
   box-shadow:
     0 18px 42px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
-  transition: border-color 260ms ease, box-shadow 260ms ease, background 300ms ease;
+  transition: border-color 260ms ease, box-shadow 260ms ease;
+}
+
+.element-slot.has-art .element-watermark {
+  opacity: 0;
+}
+
+.app-page[data-mirror="on"] .element-slot {
+  background-image:
+    radial-gradient(
+      115% 95% at 10% 10%,
+      rgba(var(--slot-rgb), 0.24) 0%,
+      rgba(var(--slot-rgb), 0.06) 46%,
+      rgba(19, 22, 30, 0) 100%
+    ),
+    linear-gradient(
+      96deg,
+      rgba(15, 17, 21, 0.93) 0%,
+      rgba(15, 17, 21, 0.84) 44%,
+      rgba(15, 17, 21, 0.56) 76%,
+      rgba(15, 17, 21, 0.40) 100%
+    ),
+    var(--slot-art);
 }
 
 .element-accent-bar {
@@ -909,7 +943,7 @@ code {
   line-height: 0.98;
   letter-spacing: -0.025em;
   color: #ffffff;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.72);
 }
 
 .element-cue {
@@ -919,13 +953,15 @@ code {
   line-height: 1.24;
   color: var(--slot-color);
   color: color-mix(in srgb, var(--slot-color) 80%, #ffffff);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
 }
 
 .element-imagery {
   font-size: clamp(0.95rem, 1.45vw, 1.26rem);
   font-weight: 500;
   line-height: 1.28;
-  color: rgba(244, 246, 250, 0.84);
+  color: rgba(244, 246, 250, 0.9);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.82);
 }
 
 .fusion-split {
@@ -938,6 +974,22 @@ code {
 
 .element-slot-half {
   padding: clamp(10px, 1.5vh, 16px) clamp(14px, 1.9vw, 22px);
+  background-image:
+    radial-gradient(
+      115% 95% at 10% 10%,
+      rgba(var(--slot-rgb), 0.22) 0%,
+      rgba(var(--slot-rgb), 0.06) 46%,
+      rgba(19, 22, 30, 0) 100%
+    ),
+    linear-gradient(
+      96deg,
+      rgba(15, 17, 21, 0.92) 0%,
+      rgba(15, 17, 21, 0.80) 42%,
+      rgba(15, 17, 21, 0.48) 74%,
+      rgba(15, 17, 21, 0.34) 100%
+    ),
+    var(--slot-art);
+  background-position: center, center, right 36%;
 }
 
 .element-slot-half .element-name {
@@ -1526,17 +1578,32 @@ code {
   border-bottom: 1px solid rgba(var(--eg-rgb), 0.24);
 }
 
+.el-guide-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(15, 17, 21, 0.72) 0%,
+    rgba(15, 17, 21, 0.16) 42%,
+    rgba(15, 17, 21, 0) 100%
+  );
+  pointer-events: none;
+}
+
 .el-guide-art img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 62% center;
 }
 
 .el-guide-art-badge {
   position: absolute;
   left: 12px;
   bottom: 10px;
+  z-index: 1;
   font-family: var(--font-display);
   font-size: 1.45rem;
   font-weight: 900;
@@ -1557,7 +1624,7 @@ code {
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--eg-color);
-  filter: brightness(1.2);
+  color: color-mix(in srgb, var(--eg-color) 80%, #ffffff);
 }
 
 .el-guide-sensory {

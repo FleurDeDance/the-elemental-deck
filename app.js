@@ -27,7 +27,7 @@
           'Anchor low and pour downward',
           'Carve heavy tracks across the floor'
         ],
-        art: 'assets/earth.svg',
+        art: 'assets/earth.jpg',
         sensory: 'Dense, rooted, and weighted, as if your bones are drawn deeply into dark stone and warm clay.',
         examples: [
           'Sink slowly into a deep plie or weighted floor lunge with steady downward pressure.',
@@ -47,7 +47,7 @@
           'Let every curve spill into the next',
           'Glide effortlessly around every edge'
         ],
-        art: 'assets/water.svg',
+        art: 'assets/water.jpg',
         sensory: 'Seamless, rounded, and liquid, pouring momentum from one joint to the next without hard edges.',
         examples: [
           'Ripple a wave continuously from pelvis through ribs, shoulders, elbows, and fingertips.',
@@ -67,7 +67,7 @@
           'Slice clean angles with electric heat',
           'Crack and rebound like live embers'
         ],
-        art: 'assets/fire.svg',
+        art: 'assets/fire.jpg',
         sensory: 'Electric, crisp, and immediate, igniting sudden bursts of energy with decisive stops and rebounds.',
         examples: [
           'Snap a shoulder, rib, or knee into a sharp directional accent and rebound instantly.',
@@ -87,7 +87,7 @@
           'Billow lightly like silk in wind',
           'Skim across the floor without sound'
         ],
-        art: 'assets/air.svg',
+        art: 'assets/air.jpg',
         sensory: 'Weightless, lifted, and breath-filled, like drifting mist rising softly off the floor.',
         examples: [
           'Lift from the sternum and glide across the room on whisper-soft, buoyant steps.',
@@ -107,7 +107,7 @@
           'Hold wide, luminous, alert stillness',
           'Shape the air beyond your fingertips'
         ],
-        art: 'assets/aether.svg',
+        art: 'assets/aether.jpg',
         sensory: 'Vast, quiet, and perimeter-aware, sensing the whole room and sculpting the air around your body.',
         examples: [
           'Reach to the outer edges of your kinesphere as if gently carving the space around you.',
@@ -895,6 +895,13 @@
 
     slotEl.style.setProperty('--slot-color', el.color);
     slotEl.style.setProperty('--slot-rgb', rgb);
+    if (el.art) {
+      slotEl.style.setProperty('--slot-art', `url('${el.art}')`);
+      slotEl.classList.add('has-art');
+    } else {
+      slotEl.style.removeProperty('--slot-art');
+      slotEl.classList.remove('has-art');
+    }
 
     nameEl.textContent = el.name;
     cueEl.textContent = el.cue;
