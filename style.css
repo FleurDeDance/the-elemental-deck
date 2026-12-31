@@ -119,6 +119,64 @@ code {
   gap: clamp(8px, 1.4vh, 15px);
 }
 
+/* Compact above-the-fold layout when embedded inside a website iframe (e.g. fleurdedance.com) */
+.app-page[data-embedded="true"]:not([data-mirror="on"]) .deck-viewport {
+  min-height: 0;
+  gap: 9px;
+  padding-bottom: 16px;
+}
+
+.app-page[data-embedded="true"]:not([data-mirror="on"]) .studio-strip {
+  gap: 4px;
+  padding: 5px 8px;
+}
+
+.app-page[data-embedded="true"]:not([data-mirror="on"]) .strip-vol-slider {
+  width: 48px;
+}
+
+.app-page[data-embedded="true"]:not([data-mirror="on"]) .opt-chip {
+  height: 27px;
+  padding: 0 8px;
+  font-size: 0.71rem;
+  gap: 4px;
+}
+
+.app-page[data-embedded="true"]:not([data-mirror="on"]) .stage {
+  flex: 0 0 auto;
+  gap: 9px;
+}
+
+.app-page[data-embedded="true"]:not([data-mirror="on"]) .cards-grid {
+  flex: 0 0 auto;
+  min-height: 315px;
+}
+
+.app-page[data-embedded="true"][data-mode="fusion"]:not([data-mirror="on"]) .cards-grid,
+.app-page[data-embedded="true"][data-mode="partner"]:not([data-mirror="on"]) .cards-grid {
+  min-height: 350px;
+}
+
+.app-page[data-embedded="true"]:not([data-mirror="on"]) .draw-btn {
+  height: 58px;
+}
+
+@media (max-width: 767px) {
+  .app-page[data-embedded="true"]:not([data-mirror="on"]) .cards-grid {
+    min-height: 0;
+  }
+
+  .app-page[data-embedded="true"]:not([data-mirror="on"]) .card-element {
+    flex: 0 0 auto;
+    min-height: 155px;
+  }
+
+  .app-page[data-embedded="true"]:not([data-mirror="on"]) .card-variable {
+    flex: 0 0 auto;
+    min-height: 92px;
+  }
+}
+
 .ambient-glow {
   position: absolute;
   inset: 0;

@@ -2633,6 +2633,14 @@
   // 16. Initial Draw on Load
   // --------------------------------------------------------------------------
   function init() {
+    try {
+      if (window.self !== window.top) {
+        dom.appShell.dataset.embedded = 'true';
+      }
+    } catch (_) {
+      dom.appShell.dataset.embedded = 'true';
+    }
+
     if (AudioEngine) {
       AudioEngine.setChimeEnabled(state.audioEnabled);
       AudioEngine.setCustomBpm(null);
