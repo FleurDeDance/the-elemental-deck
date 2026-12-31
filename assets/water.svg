@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Water painterly dark studio artwork">
+  <defs>
+    <radialGradient id="waterBg" cx="55%" cy="46%" r="70%">
+      <stop offset="0%" stop-color="#143742"/>
+      <stop offset="52%" stop-color="#101d24"/>
+      <stop offset="100%" stop-color="#0f1115"/>
+    </radialGradient>
+    <linearGradient id="waveA" x1="0%" y1="30%" x2="100%" y2="70%">
+      <stop offset="0%" stop-color="#143e4a" stop-opacity="0.25"/>
+      <stop offset="38%" stop-color="#2b7a8c" stop-opacity="0.88"/>
+      <stop offset="68%" stop-color="#69bfd0" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#153540" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="waveB" x1="0%" y1="60%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#0f252d" stop-opacity="0.2"/>
+      <stop offset="45%" stop-color="#3c9bb0" stop-opacity="0.78"/>
+      <stop offset="78%" stop-color="#8de0ee" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#142d36" stop-opacity="0.15"/>
+    </linearGradient>
+    <radialGradient id="causticGlow" cx="54%" cy="52%" r="44%">
+      <stop offset="0%" stop-color="#62c2d4" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#2b7a8c" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#2b7a8c" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="liquidSilk">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.032" numOctaves="3" seed="14" result="turb"/>
+      <feDisplacementMap in="SourceGraphic" in2="turb" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="waterGlow">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
+      <stop offset="56%" stop-color="#0f1115" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="0.92"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#waterBg)"/>
+  <ellipse cx="430" cy="235" rx="340" ry="165" fill="url(#causticGlow)" filter="url(#waterGlow)"/>
+
+  <!-- Continuous curved liquid silk ribbons -->
+  <g filter="url(#liquidSilk)">
+    <path d="M-40 285 C110 175, 240 335, 410 218 C555 118, 680 278, 840 165 L840 250 C695 345, 550 202, 410 296 C245 406, 115 268, -40 365 Z" fill="url(#waveA)"/>
+    <path d="M-40 215 C140 130, 290 275, 465 170 C610 84, 710 210, 840 135 L840 182 C705 262, 600 144, 465 224 C290 326, 145 194, -40 270 Z" fill="url(#waveB)" opacity="0.82"/>
+    <path d="M-40 355 C135 275, 285 390, 470 302 C615 232, 725 345, 840 272 L840 332 C718 402, 608 294, 468 358 C288 440, 142 332, -40 404 Z" fill="url(#waveA)" opacity="0.65"/>
+  </g>
+
+  <!-- Luminous silver-teal ripple crests -->
+  <path d="M-20 262 C125 162, 245 316, 412 204 C558 106, 682 260, 825 156" fill="none" stroke="#a6e6f2" stroke-width="2.4" stroke-opacity="0.58"/>
+  <path d="M-20 212 C142 130, 290 270, 466 168 C608 86, 712 204, 825 134" fill="none" stroke="#7dd1e0" stroke-width="1.5" stroke-opacity="0.45"/>
+
+  <!-- Suspended bioluminescent droplets -->
+  <g fill="#a6e9f5">
+    <circle cx="285" cy="175" r="3" opacity="0.65"/>
+    <circle cx="315" cy="156" r="1.8" opacity="0.5"/>
+    <circle cx="515" cy="128" r="2.8" opacity="0.62"/>
+    <circle cx="545" cy="148" r="1.6" opacity="0.45"/>
+    <circle cx="628" cy="242" r="2.4" opacity="0.52"/>
+    <circle cx="192" cy="312" r="2.2" opacity="0.48"/>
+  </g>
+
+  <rect width="800" height="450" fill="url(#vignette)"/>
+</svg>

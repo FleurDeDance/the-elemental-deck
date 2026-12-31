@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Elemental Deck" />
-  <meta name="description" content="The Elemental Deck by Fleur De Dance — Interactive dance & creative movement generator and improvisation constraint game." />
+  <meta name="description" content="The Elemental Deck by Fleur De Dance: Interactive dance & creative movement generator and improvisation constraint game." />
   <title>The Elemental Deck</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -76,7 +76,7 @@
               class="seg-btn is-active"
               id="modeSingleBtn"
               data-mode-select="single"
-              data-help="Single — Practice one Element across your whole body."
+              data-help="Single: Practice one Element across your whole body."
               aria-pressed="true"
             >
               Single
@@ -86,7 +86,7 @@
               class="seg-btn"
               id="modeFusionBtn"
               data-mode-select="fusion"
-              data-help="Fusion — Split into two opposing Elements for Upper Body vs. Lower Body."
+              data-help="Fusion: Split into two opposing Elements for Upper Body vs. Lower Body."
               aria-pressed="false"
             >
               Fusion
@@ -96,7 +96,7 @@
               class="seg-btn"
               id="modePartnerBtn"
               data-mode-select="partner"
-              data-help="Partner — Opposing Elements for Partner A &amp; B, plus Connection cues &amp; partner wildcards."
+              data-help="Partner: Opposing Elements for Partner A &amp; B, plus Connection cues &amp; partner wildcards."
               aria-pressed="false"
             >
               Partner
@@ -109,7 +109,7 @@
               type="button"
               class="toggle-pill"
               id="timerToggleBtn"
-              data-help="Timer — Auto-shift on seconds (15s/30s/60s/Random), musical phrases (4×8/8×8 Tap BPM), or 5m Arc."
+              data-help="Timer: Auto-shift on seconds (15s/30s/60s/Random), musical phrases (4×8/8×8 Tap BPM), or 5m Arc."
               aria-pressed="false"
               aria-controls="timerBar"
             >
@@ -127,7 +127,7 @@
               type="button"
               class="toggle-pill"
               id="wildcardToggleBtn"
-              data-help="Wildcard — Adds a 4th creative movement constraint (e.g. No straight lines, Eyes closed)."
+              data-help="Wildcard: Adds a 4th creative movement constraint (e.g. No straight lines, Eyes closed)."
               aria-pressed="false"
               aria-controls="wildcardCard"
             >
@@ -143,7 +143,7 @@
               type="button"
               class="tool-icon-btn"
               id="resetBtn"
-              data-help="Reset — Unlocks all cards, turns Timer &amp; Wildcard off, returns to Single mode, and draws fresh."
+              data-help="Reset: Unlocks all cards, turns Timer &amp; Wildcard off, returns to Single mode, and draws fresh."
               aria-label="Reset deck"
               title="Reset deck (unlock all cards &amp; restore defaults)"
             >
@@ -158,10 +158,10 @@
               type="button"
               class="tool-icon-btn"
               id="mirrorToggleBtn"
-              data-help="Mirror Mode — Hides all menus so the cards fill the whole screen when propped by a mirror (Esc to exit)."
+              data-help="Mirror Mode: Hides all menus so the cards fill the whole screen when propped by a mirror (Esc to exit)."
               aria-pressed="false"
               aria-label="Enter Mirror Mode"
-              title="Mirror Mode — Fullscreen studio display"
+              title="Mirror Mode: Fullscreen studio display"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 3 21 3 21 9"></polyline>
@@ -183,7 +183,7 @@
               type="button"
               class="opt-chip"
               id="soundtrackToggleBtn"
-              data-help="Ambience — Plays organic elemental sound effects (river, fire crackle, wind, cavern, space) that crossfade on shift."
+              data-help="Ambience: Plays organic elemental sound effects (river, fire crackle, wind, cavern, space) that crossfade on shift."
               aria-pressed="false"
               title="Toggle organic Elemental Sound Effects (or custom Suno MP3s in audio/)"
             >
@@ -194,7 +194,7 @@
               </svg>
               <span>Ambience</span>
             </button>
-            <div class="strip-vol-wrap" id="stripVolWrap" data-help="Volume — Adjusts the level of the elemental sound effects or custom MP3 tracks.">
+            <div class="strip-vol-wrap" id="stripVolWrap" data-help="Volume: Adjusts the level of the elemental sound effects or custom MP3 tracks.">
               <input
                 type="range"
                 class="volume-slider strip-vol-slider"
@@ -213,7 +213,7 @@
             type="button"
             class="opt-chip"
             id="evolveToggleBtn"
-            data-help="Evolve (1) — Shifts only ONE unlocked card per draw so you can practice seamless organic transitions."
+            data-help="Evolve (1): Shifts only ONE unlocked card per draw so you can practice seamless organic transitions."
             aria-pressed="false"
             title="Evolve Mode: shift only 1 unlocked card at a time"
           >
@@ -225,7 +225,7 @@
             type="button"
             class="opt-chip"
             id="voiceToggleBtn"
-            data-help="Voice — Speaks only the newly changed prompts aloud (great for eyes-closed or no-screen practice)."
+            data-help="Voice: Speaks only the newly changed prompts aloud (great for eyes-closed or no-screen practice)."
             aria-pressed="false"
             title="Read changed prompts aloud for eyes-closed practice"
           >
@@ -237,7 +237,7 @@
             type="button"
             class="opt-chip is-active"
             id="warningToggleBtn"
-            data-help="3s Warn — Gives a gentle amber pulse and soft pre-cue tap 3 seconds before each timed shift."
+            data-help="3s Warn: Gives a gentle amber pulse and soft pre-cue tap 3 seconds before each timed shift."
             aria-pressed="true"
             title="3-second amber pulse &amp; pre-cue before timed shifts"
           >
@@ -249,7 +249,7 @@
             type="button"
             class="opt-chip is-active"
             id="tapStageToggleBtn"
-            data-help="Tap Cards — Lets you tap anywhere on the prompt cards to shift unlocked variables (locks stay isolated)."
+            data-help="Tap Cards: Lets you tap anywhere on the prompt cards to shift unlocked variables (locks stay isolated)."
             aria-pressed="true"
             title="Tap anywhere on the stage cards to shift unlocked cards"
           >
@@ -261,7 +261,7 @@
             type="button"
             class="opt-chip is-active"
             id="connectionLensToggleBtn"
-            data-help="Connection — Displays a shared partnering connection cue (e.g. Palm-to-Palm, Eye Contact) in Partner mode."
+            data-help="Connection: Displays a shared partnering connection cue (e.g. Palm-to-Palm, Eye Contact) in Partner mode."
             aria-pressed="true"
             title="Show Connection cue between Partner A &amp; B in Partner mode"
           >
@@ -273,7 +273,7 @@
             type="button"
             class="opt-chip"
             id="wildcardScopeBtn"
-            data-help="Deck: Solo / All — Solo hides partner wildcards in Single &amp; Fusion modes; All includes partner prompts everywhere."
+            data-help="Deck: Solo / All: Solo hides partner wildcards in Single &amp; Fusion modes; All includes partner prompts everywhere."
             aria-pressed="false"
             title="Toggle Solo Only vs All + Partner wildcards in Single &amp; Fusion modes"
           >
@@ -285,7 +285,7 @@
             type="button"
             class="opt-chip opt-chip-arc"
             id="startArcBtn"
-            data-help="5m Arc — Guided 5-minute warm-up progressing Earth → Water → Fire → Air → Aether (60s each, sub-shifts every 20s)."
+            data-help="5m Arc: Guided 5-minute warm-up progressing Earth → Water → Fire → Air → Aether (60s each, sub-shifts every 20s)."
             title="Start 5-Min Elemental Warm-Up: Earth → Water → Fire → Air → Aether (60s each)"
           >
             <span class="arc-mini-dots" aria-hidden="true">
@@ -303,7 +303,7 @@
             type="button"
             class="opt-chip opt-chip-jump"
             id="jumpSavedBtn"
-            data-help="Saved — Jumps to your bookmarked favorite combos below so you can reload any choreo seed."
+            data-help="Saved: Jumps to your bookmarked favorite combos below so you can reload any choreo seed."
             title="Jump to Saved Combos below"
           >
             <span>Saved</span>
@@ -314,7 +314,7 @@
             type="button"
             class="opt-chip opt-chip-jump"
             id="jumpFilterBtn"
-            data-help="Filter — Jumps to the Deck Filter below to mute specific prompts (like Floor-bound or Knees)."
+            data-help="Filter: Jumps to the Deck Filter below to mute specific prompts (like Floor-bound or Knees)."
             title="Jump to Prompt Deck Filter below"
           >
             <span>Filter</span>
@@ -324,8 +324,18 @@
           <button
             type="button"
             class="opt-chip opt-chip-jump"
+            id="jumpExamplesBtn"
+            data-help="Examples: Jumps to visual imagery and movement examples for all 5 Elements and 8 Dynamics."
+            title="Jump to Elements &amp; Dynamics Movement Examples below"
+          >
+            <span>Examples</span>
+          </button>
+
+          <button
+            type="button"
+            class="opt-chip opt-chip-jump"
             id="jumpGuideBtn"
-            data-help="Guide — Jumps to the full plain-English breakdown of every button on the page."
+            data-help="Guide: Jumps to the full plain-English breakdown of every button on the page."
             title="Jump to Button Guide below"
           >
             <span>? Guide</span>
@@ -334,7 +344,7 @@
 
         <!-- Subtle 1-Line Live Button Description Bar -->
         <div class="control-hint-bar" id="controlHintBar" aria-live="polite">
-          Hover or tap any button above for what it does — or tap <strong>? Guide</strong> / scroll down for the full reference.
+          Hover or tap any button above for what it does, or tap <strong>Examples</strong> / <strong>? Guide</strong> below.
         </div>
       </section>
 
@@ -347,7 +357,7 @@
               <button type="button" class="dur-btn is-active" data-duration="30" aria-pressed="true">30s</button>
               <button type="button" class="dur-btn" data-duration="60" aria-pressed="false">60s</button>
               <button type="button" class="dur-btn" data-duration="random" aria-pressed="false" title="Random 15 to 45 seconds">
-                <span class="dur-full">15–45s</span>
+                <span class="dur-full">15-45s</span>
                 <span class="dur-short">Rnd</span>
               </button>
               <button type="button" class="dur-btn" data-duration="4x8" aria-pressed="false" title="4 sets of 8 beats synced to Tap BPM">4×8</button>
@@ -609,6 +619,7 @@
             </div>
             <div class="card-body">
               <div class="prompt-value" id="dynamicValue">Sustained</div>
+              <div class="dynamic-cue" id="dynamicCue">Smooth, unbroken flow through honey</div>
             </div>
           </section>
         </div>
@@ -650,7 +661,7 @@
           type="button"
           class="action-side-btn"
           id="undoBtn"
-          data-help="Undo (<) — Steps back to your previous prompt combo (shortcut: Z)."
+          data-help="Undo (<): Steps back to your previous prompt combo (shortcut: Z)."
           disabled
           aria-label="Previous combo"
           title="Go back to previous draw (Z)"
@@ -664,7 +675,7 @@
           type="button"
           class="draw-btn"
           id="drawBtn"
-          data-help="DRAW / SHIFT — Deals new prompts for all unlocked cards (shortcut: Spacebar)."
+          data-help="DRAW / SHIFT: Deals new prompts for all unlocked cards (shortcut: Spacebar)."
           aria-label="Draw or shift unlocked cards"
         >
           <span class="draw-btn-label" id="drawBtnLabel">DRAW / SHIFT</span>
@@ -676,7 +687,7 @@
           type="button"
           class="action-side-btn star-btn"
           id="saveComboBtn"
-          data-help="Save (★) — Bookmarks the current combo into Saved Combos below so you can revisit it anytime."
+          data-help="Save (★): Bookmarks the current combo into Saved Combos below so you can revisit it anytime."
           aria-pressed="false"
           aria-label="Save favorite combo"
           title="Bookmark this combo"
@@ -704,6 +715,22 @@
       </div>
 
       <div class="customize-grid">
+        <!-- ELEMENTS & DYNAMICS VISUAL MOVEMENT GUIDE (Full Span) -->
+        <section class="customize-card customize-card-full" id="movementGuideSection" aria-labelledby="movementGuideHeading">
+          <div class="customize-card-head">
+            <div>
+              <h2 class="customize-card-title" id="movementGuideHeading">Elements &amp; Dynamics: Imagery &amp; Movement Examples</h2>
+              <p class="customize-card-sub">Visual imagery and physical movement ideas for all 5 Elements and 8 Dynamics. Tap any card's Practice or Try button to load it onto the stage.</p>
+            </div>
+          </div>
+
+          <h3 class="gallery-subhead">The 5 Elements</h3>
+          <div class="elements-gallery" id="elementsGallery"></div>
+
+          <h3 class="gallery-subhead gallery-subhead-spaced">Dynamic / Time Qualities</h3>
+          <div class="dynamics-gallery" id="dynamicsGallery"></div>
+        </section>
+
         <!-- BUTTON QUICK GUIDE (Full Span) -->
         <section class="customize-card customize-card-full" id="guideSection" aria-labelledby="guideHeading">
           <div class="customize-card-head">
@@ -719,7 +746,7 @@
             </div>
             <div class="guide-item">
               <dt>Timer &amp; Tap BPM (4×8 / 8×8)</dt>
-              <dd>Auto-shifts on fixed seconds, random 15–45s, or musical phrases synced to your music via <strong>Tap BPM</strong>.</dd>
+              <dd>Auto-shifts on fixed seconds, random 15-45s, or musical phrases synced to your music via <strong>Tap BPM</strong>.</dd>
             </div>
             <div class="guide-item">
               <dt>Wildcard</dt>
@@ -727,7 +754,7 @@
             </div>
             <div class="guide-item">
               <dt>Ambience &amp; Volume Slider</dt>
-              <dd>Plays organic elemental sound effects (water, fire crackle, wind, cavern, space) that crossfade on shift—or custom Suno MP3s dropped in <code>audio/</code>.</dd>
+              <dd>Plays organic elemental sound effects (water, fire crackle, wind, cavern, space) that crossfade on shift, or custom Suno MP3s dropped in <code>audio/</code>.</dd>
             </div>
             <div class="guide-item">
               <dt>Evolve (1)</dt>
@@ -735,7 +762,7 @@
             </div>
             <div class="guide-item">
               <dt>Voice</dt>
-              <dd>Speaks only the newly changed prompts aloud after each shift—built for eyes-closed or no-screen practice.</dd>
+              <dd>Speaks only the newly changed prompts aloud after each shift, built for eyes-closed or no-screen practice.</dd>
             </div>
             <div class="guide-item">
               <dt>3s Warn</dt>

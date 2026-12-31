@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Air painterly dark studio artwork">
+  <defs>
+    <radialGradient id="airBg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#1e2d3b"/>
+      <stop offset="52%" stop-color="#131922"/>
+      <stop offset="100%" stop-color="#0f1115"/>
+    </radialGradient>
+    <linearGradient id="mistA" x1="0%" y1="50%" x2="100%" y2="30%">
+      <stop offset="0%" stop-color="#8db9d1" stop-opacity="0"/>
+      <stop offset="32%" stop-color="#8db9d1" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#d4eaf7" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#8db9d1" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mistB" x1="100%" y1="20%" x2="0%" y2="80%">
+      <stop offset="0%" stop-color="#9cc6de" stop-opacity="0"/>
+      <stop offset="42%" stop-color="#b9dcf0" stop-opacity="0.42"/>
+      <stop offset="76%" stop-color="#8db9d1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8db9d1" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="airFeather">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="silkWhisp">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
+      <stop offset="56%" stop-color="#0f1115" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="0.92"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#airBg)"/>
+
+  <!-- Soft buoyant cloud / mist veils -->
+  <g filter="url(#airFeather)">
+    <path d="M-40 245 C140 120, 310 290, 505 155 C630 68, 740 165, 840 115 L840 235 C715 295, 610 198, 490 278 C305 400, 145 252, -40 340 Z" fill="url(#mistA)"/>
+    <path d="M-40 165 C155 240, 340 85, 545 190 C665 252, 745 192, 840 235 L840 308 C735 275, 650 326, 528 265 C330 166, 155 315, -40 242 Z" fill="url(#mistB)"/>
+  </g>
+
+  <!-- Crisp suspended silk-smoke streamlines -->
+  <g filter="url(#silkWhisp)" fill="none" stroke-linecap="round">
+    <path d="M35 275 C185 160, 330 285, 495 165 C605 85, 705 165, 775 118" stroke="#d8eefb" stroke-width="3.2" stroke-opacity="0.58"/>
+    <path d="M65 210 C215 115, 365 248, 535 135 C630 72, 715 130, 770 96" stroke="#8db9d1" stroke-width="2" stroke-opacity="0.5"/>
+    <path d="M40 335 C205 240, 360 355, 545 242 C648 178, 725 235, 785 204" stroke="#b6d9ec" stroke-width="2.2" stroke-opacity="0.42"/>
+  </g>
+
+  <!-- Weightless floating air motes -->
+  <g fill="#e3f3fc">
+    <circle cx="220" cy="145" r="2.2" opacity="0.65"/>
+    <circle cx="348" cy="112" r="1.6" opacity="0.5"/>
+    <circle cx="485" cy="138" r="2.5" opacity="0.72"/>
+    <circle cx="615" cy="108" r="1.8" opacity="0.55"/>
+    <circle cx="575" cy="242" r="2" opacity="0.48"/>
+    <circle cx="290" cy="285" r="1.7" opacity="0.45"/>
+    <circle cx="155" cy="212" r="1.5" opacity="0.5"/>
+  </g>
+
+  <rect width="800" height="450" fill="url(#vignette)"/>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Fire painterly dark studio artwork">
+  <defs>
+    <radialGradient id="fireBg" cx="46%" cy="62%" r="70%">
+      <stop offset="0%" stop-color="#451912"/>
+      <stop offset="48%" stop-color="#1c1112"/>
+      <stop offset="100%" stop-color="#0f1115"/>
+    </radialGradient>
+    <linearGradient id="flameCore" x1="20%" y1="100%" x2="80%" y2="0%">
+      <stop offset="0%" stop-color="#9e2a1b" stop-opacity="0.35"/>
+      <stop offset="38%" stop-color="#d94e36" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#ff8c42" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffd166" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="sparkArc" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d94e36" stop-opacity="0.1"/>
+      <stop offset="45%" stop-color="#ff6b42" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffe29a" stop-opacity="0.95"/>
+    </linearGradient>
+    <radialGradient id="emberBloom" cx="48%" cy="58%" r="42%">
+      <stop offset="0%" stop-color="#ff6d3f" stop-opacity="0.44"/>
+      <stop offset="55%" stop-color="#d94e36" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#d94e36" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="fireBloom">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="sparkGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
+      <stop offset="54%" stop-color="#0f1115" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="0.92"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#fireBg)"/>
+  <ellipse cx="390" cy="275" rx="310" ry="170" fill="url(#emberBloom)" filter="url(#fireBloom)"/>
+
+  <!-- Sharp kinetic flame ribbons and explosive directional arcs -->
+  <g filter="url(#sparkGlow)">
+    <path d="M160 410 C260 315, 315 225, 455 95 C415 190, 440 245, 575 145 C475 268, 410 312, 265 420 Z" fill="url(#flameCore)" opacity="0.82"/>
+    <path d="M270 420 C355 320, 435 280, 625 182 C515 275, 462 342, 365 428 Z" fill="url(#flameCore)" opacity="0.65"/>
+    <path d="M195 365 Q340 245 505 88" fill="none" stroke="url(#sparkArc)" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M255 395 Q425 272 650 155" fill="none" stroke="url(#sparkArc)" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+    <path d="M320 355 Q395 230 432 72" fill="none" stroke="#ffd27d" stroke-width="2" stroke-linecap="round" opacity="0.78"/>
+    <path d="M120 320 Q275 258 395 162" fill="none" stroke="#ff7a4d" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- Crisp flying sparks & embers -->
+  <g filter="url(#sparkGlow)" fill="#ffd27d">
+    <circle cx="520" cy="78" r="3.4"/>
+    <circle cx="565" cy="112" r="2.6"/>
+    <circle cx="645" cy="146" r="3.2"/>
+    <circle cx="468" cy="135" r="2.2"/>
+    <circle cx="382" cy="118" r="2.5"/>
+    <circle cx="298" cy="192" r="2.8" fill="#ff8952"/>
+    <circle cx="612" cy="218" r="2.4" fill="#ff8952"/>
+    <circle cx="488" cy="242" r="2"/>
+    <circle cx="215" cy="264" r="2.3" fill="#ff8952"/>
+    <circle cx="692" cy="196" r="1.9"/>
+    <circle cx="412" cy="64" r="2.1"/>
+  </g>
+
+  <rect width="800" height="450" fill="url(#vignette)"/>
+</svg>

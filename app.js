@@ -19,31 +19,66 @@
         name: 'Earth',
         color: '#c86d44',
         cue: 'Heavy • Grounded • Bound',
-        imagery: 'Push into the floor'
+        imagery: 'Push into the floor',
+        art: 'assets/earth.svg',
+        sensory: 'Dense, rooted, and weighted, as if your bones are drawn deeply into dark stone and warm clay.',
+        examples: [
+          'Sink slowly into a deep plie or weighted floor lunge with steady downward pressure.',
+          'Drag a foot, hip, or palm through space as though pushing heavy sand.',
+          'Partner / Contact: Root into a shared counterbalance or lean steady weight into your partner.'
+        ]
       },
       {
         name: 'Water',
         color: '#2b7a8c',
         cue: 'Flowing • Continuous • Curved',
-        imagery: 'Melt the joints'
+        imagery: 'Melt the joints',
+        art: 'assets/water.svg',
+        sensory: 'Seamless, rounded, and liquid, pouring momentum from one joint to the next without hard edges.',
+        examples: [
+          'Ripple a wave continuously from pelvis through ribs, shoulders, elbows, and fingertips.',
+          'Trace figure-eights and smooth spirals while letting weight shift effortlessly.',
+          'Partner / Contact: Roll smoothly around a partner frame or pour weight through continuous contact.'
+        ]
       },
       {
         name: 'Fire',
         color: '#d94e36',
         cue: 'Sudden • Sharp • Explosive',
-        imagery: 'Sparks & quick rebounds'
+        imagery: 'Sparks & quick rebounds',
+        art: 'assets/fire.svg',
+        sensory: 'Electric, crisp, and immediate, igniting sudden bursts of energy with decisive stops and rebounds.',
+        examples: [
+          'Snap a shoulder, rib, or knee into a sharp directional accent and rebound instantly.',
+          'Launch into quick percussive weight transfers, kicks, or staccato angular shapes.',
+          'Partner / Contact: Trade quick rhythmic hits, snappy redirects, or crisp frame accents.'
+        ]
       },
       {
         name: 'Air',
         color: '#8db9d1',
         cue: 'Light • Buoyant • Suspended',
-        imagery: 'Float & hover'
+        imagery: 'Float & hover',
+        art: 'assets/air.svg',
+        sensory: 'Weightless, lifted, and breath-filled, like drifting mist rising softly off the floor.',
+        examples: [
+          'Lift from the sternum and glide across the room on whisper-soft, buoyant steps.',
+          'Float an arm or leg upward and let it hover briefly at the top of a breath before releasing.',
+          'Partner / Contact: Orbit lightly around a partner with airy spacing and effortless lift.'
+        ]
       },
       {
         name: 'Aether',
         color: '#7a68a6',
         cue: 'Expansive • Still • Perimeter',
-        imagery: 'Move the space around you'
+        imagery: 'Move the space around you',
+        art: 'assets/aether.svg',
+        sensory: 'Vast, quiet, and perimeter-aware, sensing the whole room and sculpting the air around your body.',
+        examples: [
+          'Reach to the outer edges of your kinesphere as if gently carving the space around you.',
+          'Hold spacious, alert stillness and let tiny micro-shifts echo across the room.',
+          'Partner / Contact: Respond to magnetic distance and shared space before ever touching.'
+        ]
       }
     ],
     bodyCenters: [
@@ -61,14 +96,78 @@
       'Full Body'
     ],
     dynamics: [
-      'Sustained',
-      'Sudden',
-      'Decelerating',
-      'Accelerating',
-      'Suspended',
-      'Pulse / Bounce',
-      'Stillness',
-      'Slow Motion'
+      {
+        name: 'Sustained',
+        cue: 'Smooth, unbroken flow through honey',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12 C18 9, 46 15, 60 12"/></svg>`,
+        examples: [
+          'Keep one steady, even speed from start to finish with zero jerks or pauses.',
+          'Extend a reach or turn as if moving continuously through warm water or honey.'
+        ]
+      },
+      {
+        name: 'Sudden',
+        cue: 'Crisp snap or sharp recoil',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 L18 18 L24 4 L30 18 L44 18 L50 5 L56 18 L60 18"/></svg>`,
+        examples: [
+          'Drop into an instant level change, sharp head turn, or crisp isolation hit.',
+          'React as if surprised by a spark, then immediately catch yourself.'
+        ]
+      },
+      {
+        name: 'Decelerating',
+        cue: 'Fast launch melting into calm',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4 C14 4, 24 17, 60 19"/></svg>`,
+        examples: [
+          'Whip quickly into a turn or lunge and let it melt gradually into a slow finish.',
+          'Start every phrase briskly and stretch the final 20% like a long exhale.'
+        ]
+      },
+      {
+        name: 'Accelerating',
+        cue: 'Slow gather building to a whip',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19 C36 18, 48 14, 60 4"/></svg>`,
+        examples: [
+          'Begin a spiral or step in whisper-slow motion and build speed into a sharp exit.',
+          'Wind up gradually through the ribs or pelvis until momentum snaps free.'
+        ]
+      },
+      {
+        name: 'Suspended',
+        cue: 'Hovering at the crest of breath',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19 C16 6, 48 6, 60 19"/><circle cx="32" cy="8.5" r="2.5" fill="currentColor" stroke="none"/></svg>`,
+        examples: [
+          'Rise onto releve or lift a limb and hang weightlessly at the peak before falling.',
+          'Pause briefly at the top of a swing or counterbalance before gravity catches you.'
+        ]
+      },
+      {
+        name: 'Pulse / Bounce',
+        cue: 'Elastic rhythm in knees and ribs',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16 Q11 5 18 16 T32 16 T46 16 T60 16"/></svg>`,
+        examples: [
+          'Keep a soft, buoyant spring through knees, ankles, or ribcage on every beat.',
+          'Use rhythmic rebound to carry steps, grooves, and partner weight-sharing.'
+        ]
+      },
+      {
+        name: 'Stillness',
+        cue: 'Active pause, let energy echo',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="12" x2="24" y2="12" opacity="0.45"/><circle cx="32" cy="12" r="4" fill="currentColor" stroke="none"/><line x1="40" y1="12" x2="58" y2="12" opacity="0.45"/></svg>`,
+        examples: [
+          'Freeze an expressive shape mid-phrase while staying alive with breath and gaze.',
+          'Let a movement settle completely so the contrast makes your next move electric.'
+        ]
+      },
+      {
+        name: 'Slow Motion',
+        cue: 'Stretch one beat across four',
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16 C22 16, 42 8, 60 8"/></svg>`,
+        examples: [
+          'Perform an athletic reach, step, or fall at 10% speed so every micro-muscle wakes up.',
+          'Feel every millimeter of weight transfer between feet or across a partner contact point.'
+        ]
+      }
     ],
     wildcards: [
       { text: 'No straight lines', scope: 'solo' },
@@ -282,12 +381,16 @@
     startArcBtn: document.getElementById('startArcBtn'),
     jumpSavedBtn: document.getElementById('jumpSavedBtn'),
     jumpFilterBtn: document.getElementById('jumpFilterBtn'),
+    jumpExamplesBtn: document.getElementById('jumpExamplesBtn'),
     jumpGuideBtn: document.getElementById('jumpGuideBtn'),
     controlHintBar: document.getElementById('controlHintBar'),
     savedCountBadge: document.getElementById('savedCountBadge'),
     excludedCountBadge: document.getElementById('excludedCountBadge'),
 
-    // Below-the-fold On-Page Customization Panels
+    // Below-the-fold On-Page Customization & Guide Panels
+    movementGuideSection: document.getElementById('movementGuideSection'),
+    elementsGallery: document.getElementById('elementsGallery'),
+    dynamicsGallery: document.getElementById('dynamicsGallery'),
     guideSection: document.getElementById('guideSection'),
     savedSection: document.getElementById('savedSection'),
     filterSection: document.getElementById('filterSection'),
@@ -351,6 +454,7 @@
 
     dynamicCard: document.getElementById('dynamicCard'),
     dynamicValue: document.getElementById('dynamicValue'),
+    dynamicCue: document.getElementById('dynamicCue'),
 
     wildcardCard: document.getElementById('wildcardCard'),
     wildcardValue: document.getElementById('wildcardValue'),
@@ -396,6 +500,10 @@
     if (category === 'elements') {
       PROMPT_DB.elements.forEach((el, idx) => {
         if (!excludedSet.has(el.name)) indices.push(idx);
+      });
+    } else if (category === 'dynamics') {
+      PROMPT_DB.dynamics.forEach((dyn, idx) => {
+        if (!excludedSet.has(dyn.name)) indices.push(idx);
       });
     } else if (category === 'wildcards') {
       const includePartner = state.mode === 'partner' || state.prefs.wildcardScope === 'all';
@@ -512,7 +620,7 @@
     }
 
     if (mutated.has('dynamic')) {
-      parts.push(PROMPT_DB.dynamics[state.current.dynamic].replace(' / ', ' and '));
+      parts.push(PROMPT_DB.dynamics[state.current.dynamic].name.replace(' / ', ' and '));
     }
 
     if (state.wildcardEnabled && mutated.has('wildcard')) {
@@ -696,7 +804,9 @@
     dom.bodyCenterValue.textContent = PROMPT_DB.bodyCenters[state.current.bodyCenter];
     if (mutated.has('bodyCenter')) triggerMutationPulse(dom.bodyCenterCard);
 
-    dom.dynamicValue.textContent = PROMPT_DB.dynamics[state.current.dynamic];
+    const activeDyn = PROMPT_DB.dynamics[state.current.dynamic];
+    dom.dynamicValue.textContent = activeDyn.name;
+    if (dom.dynamicCue) dom.dynamicCue.textContent = activeDyn.cue;
     if (mutated.has('dynamic')) triggerMutationPulse(dom.dynamicCard);
 
     dom.wildcardCard.hidden = !state.wildcardEnabled;
@@ -801,7 +911,7 @@
 
       const subParts = [
         PROMPT_DB.bodyCenters[state.current.bodyCenter],
-        PROMPT_DB.dynamics[state.current.dynamic]
+        PROMPT_DB.dynamics[state.current.dynamic].name
       ];
       if (isConnectionVisible()) {
         subParts.push(PROMPT_DB.connections[state.current.connection]);
@@ -899,7 +1009,7 @@
   function renderFilterPanel() {
     const groups = [
       { key: 'bodyCenters', title: 'Body Centers', minActive: 1, items: PROMPT_DB.bodyCenters },
-      { key: 'dynamics', title: 'Dynamics / Time', minActive: 1, items: PROMPT_DB.dynamics },
+      { key: 'dynamics', title: 'Dynamics / Time', minActive: 1, items: PROMPT_DB.dynamics.map((d) => d.name) },
       { key: 'wildcards', title: 'Wildcards', minActive: 1, items: PROMPT_DB.wildcards.map((w) => w.text) },
       { key: 'connections', title: 'Partner Connections', minActive: 1, items: PROMPT_DB.connections },
       { key: 'elements', title: 'Elements (min 2)', minActive: 2, items: PROMPT_DB.elements.map((e) => e.name) }
@@ -969,7 +1079,7 @@
       state.current.bodyCenter = dealFromBag('bodyCenters');
       mutated.push('bodyCenter');
     }
-    if (state.excluded.dynamics.has(PROMPT_DB.dynamics[state.current.dynamic])) {
+    if (state.excluded.dynamics.has(PROMPT_DB.dynamics[state.current.dynamic].name)) {
       state.current.dynamic = dealFromBag('dynamics');
       mutated.push('dynamic');
     }
@@ -983,6 +1093,118 @@
     }
     if (mutated.length > 0) {
       renderCards(mutated);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 9b. Visual Elements & Dynamics Movement Quality Guide Renderer
+  // --------------------------------------------------------------------------
+  function renderMovementGuide() {
+    if (dom.elementsGallery) {
+      dom.elementsGallery.innerHTML = '';
+      PROMPT_DB.elements.forEach((el, idx) => {
+        const card = document.createElement('article');
+        card.className = 'el-guide-card';
+        card.style.setProperty('--eg-color', el.color);
+        card.style.setProperty('--eg-rgb', hexToRgbString(el.color));
+
+        const artWrap = document.createElement('div');
+        artWrap.className = 'el-guide-art';
+        artWrap.innerHTML = `<img src="${el.art}" alt="${el.name} elemental imagery" loading="lazy" /><span class="el-guide-art-badge">${el.name}</span>`;
+
+        const body = document.createElement('div');
+        body.className = 'el-guide-body';
+
+        const cue = document.createElement('div');
+        cue.className = 'el-guide-cue';
+        cue.textContent = `${el.cue} · ${el.imagery}`;
+
+        const sensory = document.createElement('p');
+        sensory.className = 'el-guide-sensory';
+        sensory.textContent = el.sensory;
+
+        const ul = document.createElement('ul');
+        ul.className = 'el-guide-examples';
+        el.examples.forEach((ex) => {
+          const li = document.createElement('li');
+          li.textContent = ex;
+          ul.appendChild(li);
+        });
+
+        const foot = document.createElement('div');
+        foot.className = 'el-guide-footer';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'guide-load-btn';
+        loadBtn.textContent = `Practice ${el.name} ↑`;
+        loadBtn.addEventListener('click', () => {
+          pushHistorySnapshot();
+          if (state.mode === 'single') {
+            state.current.element = idx;
+            renderCards(['element']);
+          } else {
+            state.current.elementUpper = idx;
+            if (state.current.elementLower === idx) {
+              state.current.elementLower = dealFromBag('elements', [idx]);
+            }
+            renderCards(['elementUpper', 'elementLower']);
+          }
+          dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        foot.appendChild(loadBtn);
+
+        body.append(cue, sensory, ul, foot);
+        card.append(artWrap, body);
+        dom.elementsGallery.appendChild(card);
+      });
+    }
+
+    if (dom.dynamicsGallery) {
+      dom.dynamicsGallery.innerHTML = '';
+      PROMPT_DB.dynamics.forEach((dyn, idx) => {
+        const card = document.createElement('article');
+        card.className = 'dyn-guide-card';
+
+        const top = document.createElement('div');
+        top.className = 'dyn-guide-top';
+        const title = document.createElement('h4');
+        title.className = 'dyn-guide-title';
+        title.textContent = dyn.name;
+        const curve = document.createElement('div');
+        curve.className = 'dyn-curve-box';
+        curve.setAttribute('aria-hidden', 'true');
+        curve.innerHTML = dyn.curveSvg;
+        top.append(title, curve);
+
+        const cue = document.createElement('p');
+        cue.className = 'dyn-guide-cue';
+        cue.textContent = dyn.cue;
+
+        const ul = document.createElement('ul');
+        ul.className = 'dyn-guide-examples';
+        dyn.examples.forEach((ex) => {
+          const li = document.createElement('li');
+          li.textContent = ex;
+          ul.appendChild(li);
+        });
+
+        const foot = document.createElement('div');
+        foot.className = 'el-guide-footer';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'guide-load-btn';
+        loadBtn.textContent = `Try ${dyn.name} ↑`;
+        loadBtn.addEventListener('click', () => {
+          pushHistorySnapshot();
+          state.current.dynamic = idx;
+          renderCards(['dynamic']);
+          dom.deckTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        foot.appendChild(loadBtn);
+
+        card.append(top, cue, ul, foot);
+        dom.dynamicsGallery.appendChild(card);
+      });
     }
   }
 
@@ -1811,6 +2033,11 @@
     e.currentTarget.blur();
   });
 
+  dom.jumpExamplesBtn.addEventListener('click', (e) => {
+    dom.movementGuideSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.currentTarget.blur();
+  });
+
   dom.jumpGuideBtn.addEventListener('click', (e) => {
     dom.guideSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     e.currentTarget.blur();
@@ -1819,10 +2046,11 @@
   // Live 1-line button hint updater on hover, focus, or click
   function showControlHint(helpText) {
     if (!dom.controlHintBar || !helpText) return;
-    const sepIdx = helpText.indexOf(' — ');
+    const sepIdx = helpText.indexOf(' — ') !== -1 ? helpText.indexOf(' — ') : helpText.indexOf(': ');
+    const sepLen = helpText.indexOf(' — ') !== -1 ? 3 : 2;
     if (sepIdx > 0) {
       const label = helpText.slice(0, sepIdx);
-      const desc = helpText.slice(sepIdx + 3);
+      const desc = helpText.slice(sepIdx + sepLen);
       dom.controlHintBar.innerHTML = '';
       const strong = document.createElement('strong');
       strong.textContent = `${label}: `;
@@ -1971,6 +2199,7 @@
     state.current.connection = dealFromBag('connections');
 
     renderStudioStripUI();
+    renderMovementGuide();
     renderSavedCombosList();
     renderFilterPanel();
     renderCards([]);

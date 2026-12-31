@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Earth painterly dark studio artwork">
+  <defs>
+    <radialGradient id="earthBg" cx="32%" cy="58%" r="72%">
+      <stop offset="0%" stop-color="#3a2016"/>
+      <stop offset="48%" stop-color="#1a1312"/>
+      <stop offset="100%" stop-color="#0f1115"/>
+    </radialGradient>
+    <linearGradient id="strata1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c86d44" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#8b4225" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#2a1610" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="strata2" x1="15%" y1="0%" x2="95%" y2="90%">
+      <stop offset="0%" stop-color="#e38d62" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#a8532f" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#1d1413" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="strata3" x1="0%" y1="20%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#5e2c1b" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#2b1915" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="earthGlow" cx="28%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#e89468" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#c86d44" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#c86d44" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="stoneGrain" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.055" numOctaves="4" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="softBlur">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
+      <stop offset="55%" stop-color="#0f1115" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="0.92"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#earthBg)"/>
+  <ellipse cx="230" cy="215" rx="340" ry="180" fill="url(#earthGlow)" filter="url(#softBlur)"/>
+
+  <!-- Sculptural layered basalt and terracotta strata settling with gravity -->
+  <g filter="url(#stoneGrain)">
+    <path d="M-40 240 C120 185, 290 265, 480 218 C610 186, 720 228, 840 198 L840 480 L-40 480 Z" fill="url(#strata3)"/>
+    <path d="M-40 290 C140 232, 310 292, 515 248 C655 218, 745 268, 840 242 L840 480 L-40 480 Z" fill="url(#strata1)"/>
+    <path d="M-40 340 C150 292, 330 348, 535 304 C670 276, 750 322, 840 302 L840 480 L-40 480 Z" fill="url(#strata2)"/>
+    <path d="M-40 392 C190 356, 390 402, 600 368 C710 350, 775 378, 840 366 L840 480 L-40 480 Z" fill="#181212" opacity="0.92"/>
+  </g>
+
+  <!-- Warm sunlit clay ridges -->
+  <path d="M-20 288 C145 234, 312 292, 515 248 C652 219, 742 266, 825 244" fill="none" stroke="#f0ab86" stroke-width="2.2" stroke-opacity="0.52"/>
+  <path d="M-20 338 C152 292, 330 346, 534 304 C668 276, 748 320, 825 302" fill="none" stroke="#e49269" stroke-width="1.6" stroke-opacity="0.38"/>
+
+  <!-- Settling mineral dust motes -->
+  <g fill="#f0b08a">
+    <circle cx="155" cy="195" r="2.2" opacity="0.55"/>
+    <circle cx="242" cy="168" r="1.5" opacity="0.4"/>
+    <circle cx="328" cy="212" r="2.6" opacity="0.5"/>
+    <circle cx="445" cy="182" r="1.8" opacity="0.42"/>
+    <circle cx="565" cy="204" r="2.1" opacity="0.45"/>
+    <circle cx="660" cy="176" r="1.4" opacity="0.32"/>
+    <circle cx="195" cy="242" r="1.9" opacity="0.6"/>
+    <circle cx="490" cy="235" r="2.3" opacity="0.5"/>
+  </g>
+
+  <rect width="800" height="450" fill="url(#vignette)"/>
+</svg>
