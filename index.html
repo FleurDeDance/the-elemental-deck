@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=1.9.0" />
 </head>
 <body>
   <div
@@ -148,6 +148,18 @@
               <span class="pill-state" id="wildcardStateText">Off</span>
             </button>
 
+            <!-- Guide Toggle -->
+            <button
+              type="button"
+              class="toggle-pill"
+              id="guideToggleBtn"
+              aria-pressed="true"
+              aria-controls="modeGuideCard"
+              title="Show or hide Mode Objective Guide"
+            >
+              <span>? Guide</span>
+            </button>
+
             <!-- Reset Deck Button -->
             <button
               type="button"
@@ -184,16 +196,36 @@
         </div>
       </header>
 
-      <!-- DIRECT ON-PAGE STUDIO OPTIONS STRIP -->
+      <!-- COLLAPSIBLE MODE DESCRIPTION & OBJECTIVE CARD -->
+      <section class="mode-guide-card" id="modeGuideCard" aria-label="Mode Description and Objective">
+        <div class="mode-guide-head">
+          <div class="mode-guide-title-wrap">
+            <span class="mode-guide-badge" id="modeGuideBadge">SINGLE MODE • WHOLE-BODY</span>
+            <h2 class="mode-guide-title" id="modeGuideTitle">Embody One Element, One Body Center &amp; One Dynamic</h2>
+          </div>
+          <div class="mode-guide-actions">
+            <button type="button" class="opt-chip opt-chip-jump" id="guideExamplesBtn" title="See visual movement examples for all 5 Elements and 8 Dynamics">
+              <span>✨ Examples</span>
+            </button>
+            <button type="button" class="opt-chip" id="guideHideBtn" title="Hide guide card">
+              <span>Hide</span>
+            </button>
+          </div>
+        </div>
+        <p class="mode-guide-objective" id="modeGuideObjective">
+          <strong>🎯 Objective:</strong> Let the <strong>Element</strong> set your texture, initiate movement from the <strong>Body Center</strong>, and ride the <strong>Dynamic</strong> timing. Lock any card you love, or tap <strong>DRAW / SHIFT</strong> (Space) for a fresh spark.
+        </p>
+      </section>
+
+      <!-- CLEAN 2-TIER STUDIO BAR (Essentials Visible + More Options Drawer) -->
       <section class="studio-strip-wrap" aria-label="Studio options">
         <div class="studio-strip">
-          <!-- Ambience / SFX Toggle + Inline Level Slider -->
+          <!-- Essential 1: Ambience + Conditional Volume Slider -->
           <div class="strip-audio-group">
             <button
               type="button"
               class="opt-chip"
               id="soundtrackToggleBtn"
-              data-help="Ambience: Plays organic elemental sound effects (river, fire crackle, wind, cavern, space) that crossfade on shift."
               aria-pressed="false"
               title="Toggle organic Elemental Sound Effects (or custom Suno MP3s in audio/)"
             >
@@ -204,7 +236,7 @@
               </svg>
               <span>Ambience</span>
             </button>
-            <div class="strip-vol-wrap" id="stripVolWrap" data-help="Volume: Adjusts the level of the elemental sound effects or custom MP3 tracks.">
+            <div class="strip-vol-wrap" id="stripVolWrap" hidden>
               <input
                 type="range"
                 class="volume-slider strip-vol-slider"
@@ -218,84 +250,11 @@
             </div>
           </div>
 
-          <!-- Evolve Mode (Shift 1) -->
-          <button
-            type="button"
-            class="opt-chip"
-            id="evolveToggleBtn"
-            data-help="Evolve (1): Shifts only ONE unlocked card per draw so you can practice seamless organic transitions."
-            aria-pressed="false"
-            title="Evolve Mode: shift only 1 unlocked card at a time"
-          >
-            <span>Evolve (1)</span>
-          </button>
-
-          <!-- Voice Callouts -->
-          <button
-            type="button"
-            class="opt-chip"
-            id="voiceToggleBtn"
-            data-help="Voice: Speaks only the newly changed prompts aloud (great for eyes-closed or no-screen practice)."
-            aria-pressed="false"
-            title="Read changed prompts aloud for eyes-closed practice"
-          >
-            <span>Voice</span>
-          </button>
-
-          <!-- 3-Second Warning -->
-          <button
-            type="button"
-            class="opt-chip is-active"
-            id="warningToggleBtn"
-            data-help="3s Warn: Gives a gentle amber pulse and soft pre-cue tap 3 seconds before each timed shift."
-            aria-pressed="true"
-            title="3-second amber pulse &amp; pre-cue before timed shifts"
-          >
-            <span>3s Warn</span>
-          </button>
-
-          <!-- Tap Cards to Shift -->
-          <button
-            type="button"
-            class="opt-chip is-active"
-            id="tapStageToggleBtn"
-            data-help="Tap Cards: Lets you tap anywhere on the prompt cards to shift unlocked variables (locks stay isolated)."
-            aria-pressed="true"
-            title="Tap anywhere on the stage cards to shift unlocked cards"
-          >
-            <span>Tap Cards</span>
-          </button>
-
-          <!-- Partner Connection Lens -->
-          <button
-            type="button"
-            class="opt-chip is-active"
-            id="connectionLensToggleBtn"
-            data-help="Connection: Displays a shared partnering connection cue (e.g. Palm-to-Palm, Eye Contact) in Partner mode."
-            aria-pressed="true"
-            title="Show Connection cue between Partner A &amp; B in Partner mode"
-          >
-            <span>Connection</span>
-          </button>
-
-          <!-- Wildcard Scope (Solo Only vs All + Partner) -->
-          <button
-            type="button"
-            class="opt-chip"
-            id="wildcardScopeBtn"
-            data-help="Deck: Solo / All: Solo hides partner wildcards in Single &amp; Fusion modes; All includes partner prompts everywhere."
-            aria-pressed="false"
-            title="Toggle Solo Only vs All + Partner wildcards in Single &amp; Fusion modes"
-          >
-            <span id="wildcardScopeLabel">Deck: Solo</span>
-          </button>
-
-          <!-- 5-Minute Elemental Warm-Up Arc -->
+          <!-- Essential 2: 5-Minute Elemental Warm-Up Arc -->
           <button
             type="button"
             class="opt-chip opt-chip-arc"
             id="startArcBtn"
-            data-help="5m Arc: Guided 5-minute warm-up progressing Earth → Water → Fire → Air → Aether (60s each, sub-shifts every 20s)."
             title="Start 5-Min Elemental Warm-Up: Earth → Water → Fire → Air → Aether (60s each)"
           >
             <span class="arc-mini-dots" aria-hidden="true">
@@ -305,56 +264,93 @@
               <i style="background:#8db9d1"></i>
               <i style="background:#7a68a6"></i>
             </span>
-            <span>5m Arc</span>
+            <span>5m Warm-Up Arc</span>
           </button>
 
-          <!-- Jump Pills to On-Page Saved Combos, Deck Filter & Guide Below -->
+          <!-- Essential 3: Voice Callouts -->
           <button
             type="button"
-            class="opt-chip opt-chip-jump"
-            id="jumpSavedBtn"
-            data-help="Saved: Jumps to your bookmarked favorite combos below so you can reload any choreo seed."
-            title="Jump to Saved Combos below"
+            class="opt-chip"
+            id="voiceToggleBtn"
+            aria-pressed="false"
+            title="Read changed prompts aloud for eyes-closed practice"
           >
-            <span>Saved</span>
-            <span class="chip-badge" id="savedCountBadge">0</span>
+            <span>Voice</span>
           </button>
 
+          <!-- Essential 4: Collapsible More Studio Options Toggle -->
           <button
             type="button"
-            class="opt-chip opt-chip-jump"
-            id="jumpFilterBtn"
-            data-help="Filter: Jumps to the Deck Filter below to mute specific prompts (like Floor-bound or Knees)."
-            title="Jump to Prompt Deck Filter below"
+            class="opt-chip"
+            id="moreOptionsBtn"
+            aria-expanded="false"
+            aria-controls="studioOptionsDrawer"
+            title="Evolve mode, 3s warning, Tap Cards, Partner Connection, and Deck Scope"
           >
-            <span>Filter</span>
-            <span class="chip-badge" id="excludedCountBadge" hidden>0</span>
+            <span>⚙ More Options</span>
+            <span class="chip-badge" id="moreOptionsBadge" hidden>0</span>
+            <span id="moreOptionsArrow" aria-hidden="true">▾</span>
           </button>
 
-          <button
-            type="button"
-            class="opt-chip opt-chip-jump"
-            id="jumpExamplesBtn"
-            data-help="Examples: Jumps to visual imagery and movement examples for all 5 Elements and 8 Dynamics."
-            title="Jump to Elements &amp; Dynamics Movement Examples below"
-          >
-            <span>Examples</span>
-          </button>
-
-          <button
-            type="button"
-            class="opt-chip opt-chip-jump"
-            id="jumpGuideBtn"
-            data-help="Guide: Jumps to the full plain-English breakdown of every button on the page."
-            title="Jump to Button Guide below"
-          >
-            <span>? Guide</span>
-          </button>
+          <!-- Right-aligned Quick Jumps -->
+          <div class="strip-jumps">
+            <button type="button" class="opt-chip opt-chip-jump" id="jumpExamplesBtn" title="Visual movement examples for all 5 Elements &amp; 8 Dynamics">
+              <span>Examples</span>
+            </button>
+            <button type="button" class="opt-chip opt-chip-jump" id="jumpSavedBtn" title="Jump to Saved Combos below">
+              <span>Saved</span>
+              <span class="chip-badge" id="savedCountBadge">0</span>
+            </button>
+            <button type="button" class="opt-chip opt-chip-jump" id="jumpFilterBtn" title="Mute specific prompts (like Knees or Floor-bound)">
+              <span>Filter</span>
+              <span class="chip-badge" id="excludedCountBadge" hidden>0</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Subtle 1-Line Live Button Description Bar -->
-        <div class="control-hint-bar" id="controlHintBar" aria-live="polite">
-          Hover or tap any button above for what it does, or tap <strong>Examples</strong> / <strong>? Guide</strong> below.
+        <!-- Tier-2 Collapsible Studio Options Drawer (Tap-Friendly with Plain-English Captions) -->
+        <div class="studio-options-drawer" id="studioOptionsDrawer" hidden>
+          <div class="studio-opt-item">
+            <button type="button" class="opt-chip" id="evolveToggleBtn" aria-pressed="false">
+              <span>Evolve (1)</span>
+            </button>
+            <span class="studio-opt-note">Shift only 1 unlocked card per draw for smooth transitions.</span>
+          </div>
+
+          <div class="studio-opt-item">
+            <button type="button" class="opt-chip is-active" id="warningToggleBtn" aria-pressed="true">
+              <span>3s Warn</span>
+            </button>
+            <span class="studio-opt-note">Gentle amber pulse &amp; pre-cue 3s before timed shifts.</span>
+          </div>
+
+          <div class="studio-opt-item">
+            <button type="button" class="opt-chip is-active" id="tapStageToggleBtn" aria-pressed="true">
+              <span>Tap Cards</span>
+            </button>
+            <span class="studio-opt-note">Tap anywhere on the cards to draw new unlocked prompts.</span>
+          </div>
+
+          <div class="studio-opt-item">
+            <button type="button" class="opt-chip is-active" id="connectionLensToggleBtn" aria-pressed="true">
+              <span>Connection</span>
+            </button>
+            <span class="studio-opt-note">Show shared partnering cue (e.g. Palm-to-Palm) in Partner mode.</span>
+          </div>
+
+          <div class="studio-opt-item">
+            <button type="button" class="opt-chip" id="wildcardScopeBtn" aria-pressed="false">
+              <span id="wildcardScopeLabel">Deck: Solo</span>
+            </button>
+            <span class="studio-opt-note">Solo hides partner wildcards in Single/Fusion; All includes them.</span>
+          </div>
+
+          <div class="studio-opt-item">
+            <button type="button" class="opt-chip opt-chip-jump" id="jumpGuideBtn">
+              <span>? Full Button Guide</span>
+            </button>
+            <span class="studio-opt-note">Jump to the full reference for every control below.</span>
+          </div>
         </div>
       </section>
 
@@ -602,6 +598,7 @@
             </div>
             <div class="card-body">
               <div class="prompt-value" id="bodyCenterValue">Ribs</div>
+              <div class="dynamic-cue" id="bodyCenterCue">Let your ribcage initiate every curve and redirect</div>
             </div>
           </section>
 
@@ -835,7 +832,7 @@
     </section>
   </div>
 
-  <script src="audio.js"></script>
-  <script src="app.js"></script>
+  <script src="audio.js?v=1.9.0"></script>
+  <script src="app.js?v=1.9.0"></script>
 </body>
 </html>
