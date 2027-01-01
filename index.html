@@ -3,41 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#0b0c10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Elemental Deck" />
-  <meta name="description" content="The Elemental Deck by Fleur De Dance: Interactive dance & creative movement generator and improvisation constraint game." />
-  <title>The Elemental Deck</title>
+  <meta name="description" content="The Elemental Deck by Fleur de Dance: Cinematic dance and creative movement prompt studio." />
+  <title>The Elemental Deck — Fleur de Dance</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.9.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2.0.0" />
 </head>
 <body>
   <div
     class="app-page"
     id="appShell"
     data-mode="single"
+    data-depth="trio"
     data-timer="off"
     data-wildcard="off"
     data-mirror="off"
     data-warning="false"
-    data-tap-stage="on"
+    data-tap-stage="off"
     data-evolve="off"
     data-arc="off"
+    data-welcome="open"
   >
-    <!-- Subtle ambient studio glow tinted by active element(s) -->
-    <div class="ambient-glow" aria-hidden="true"></div>
+    <!-- =====================================================================
+         FULL-BLEED LIVING ELEMENTAL CANVAS (GPU-Safe, Position Absolute)
+         ===================================================================== -->
+    <div class="living-canvas" id="livingCanvas" aria-hidden="true">
+      <!-- Single Mode Seamless Crossfade Layers -->
+      <div class="canvas-single" id="canvasSingle">
+        <div class="canvas-art-layer is-visible" id="canvasArtA"></div>
+        <div class="canvas-art-layer" id="canvasArtB"></div>
+      </div>
+
+      <!-- Dual Split Backdrop for Fusion & Partner Modes -->
+      <div class="canvas-split" id="canvasSplit" hidden>
+        <div class="canvas-split-half canvas-split-upper" id="canvasSplitUpper"></div>
+        <div class="canvas-split-seam" aria-hidden="true"></div>
+        <div class="canvas-split-half canvas-split-lower" id="canvasSplitLower"></div>
+      </div>
+
+      <!-- Subtle Element-Tinted Atmospheric Motes -->
+      <canvas class="particle-canvas" id="particleCanvas"></canvas>
+
+      <!-- Theatrical Asymmetric Vignette & Studio Glow -->
+      <div class="canvas-vignette"></div>
+      <div class="canvas-aura"></div>
+    </div>
 
     <!-- =====================================================================
-         ZONE 1: MAIN FULL-VIEWPORT STUDIO STAGE (100dvh, zero scroll to dance)
+         MAIN ZERO-SCROLL STUDIO VIEWPORT (STRICTLY <= 3 FOCUS ELEMENTS)
          ===================================================================== -->
-    <div class="deck-viewport" id="deckTop">
-      <!-- MIRROR MODE NON-OVERLAPPING TOP HUD -->
+    <div class="studio-viewport" id="deckTop">
+
+      <!-- MIRROR MODE HUD (Visible only in Mirror Mode) -->
       <div class="mirror-hud" id="mirrorHud" hidden>
         <button
           type="button"
@@ -53,6 +78,7 @@
           <span id="mirrorTimerCountdown">0:30</span>
           <span class="mirror-timer-state" id="mirrorTimerState">Pause</span>
         </button>
+
         <button
           type="button"
           class="mirror-exit-btn"
@@ -60,7 +86,7 @@
           aria-label="Exit Mirror Mode"
           title="Exit Mirror Mode (Esc)"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="4 14 10 14 10 20"></polyline>
             <polyline points="20 10 14 10 14 4"></polyline>
             <line x1="14" y1="10" x2="21" y2="3"></line>
@@ -70,636 +96,586 @@
         </button>
       </div>
 
-      <!-- TOP CONTROL BAR -->
-      <header class="top-bar">
-        <div class="brand" aria-label="The Elemental Deck by Fleur De Dance">
-          <span class="brand-dot" aria-hidden="true"></span>
-          <h1 class="brand-title">The Elemental Deck</h1>
-          <span class="brand-credit">by Fleur De Dance</span>
+      <!-- ===================================================================
+           FOCUS ELEMENT 1: WHISPER TOP RAIL
+           Brand + Mode Pill on Left | Timer, Audio, Studio Drawer on Right
+           =================================================================== -->
+      <header class="top-rail" id="topRail">
+        <div class="rail-left">
+          <button
+            type="button"
+            class="brand-mark"
+            id="brandHomeBtn"
+            title="Return to Welcome"
+            aria-label="The Elemental Deck by Fleur de Dance — Open Welcome"
+          >
+            <span class="brand-emblem" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polygon points="14,2.5 25.5,14 14,25.5 2.5,14"></polygon>
+                <circle cx="14" cy="14" r="3.4"></circle>
+              </svg>
+            </span>
+            <span class="brand-wordmark">
+              <span class="brand-title">The Elemental Deck</span>
+              <span class="brand-credit">Fleur de Dance</span>
+            </span>
+          </button>
+
+          <span class="rail-divider" aria-hidden="true"></span>
+
+          <!-- Compact Mode & Focus Depth Selector Pill -->
+          <div class="popover-anchor">
+            <button
+              type="button"
+              class="mode-pill"
+              id="modeMenuBtn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="modePopover"
+            >
+              <span class="mode-pill-dot" aria-hidden="true"></span>
+              <span class="mode-pill-label" id="modePillLabel">Solo Flow</span>
+              <svg class="mode-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <!-- Compact Floating Mode Popover -->
+            <div class="floating-popover mode-popover" id="modePopover" hidden role="dialog" aria-label="Choose Session Mode">
+              <div class="popover-section">
+                <span class="popover-eyebrow">Session Mode</span>
+                <div class="mode-option-list">
+                  <button type="button" class="mode-opt-btn is-active" id="modeSingleBtn" data-mode-select="single">
+                    <span class="mode-opt-name">Solo Flow</span>
+                    <span class="mode-opt-desc">One living element with Body Center &amp; Dynamic</span>
+                  </button>
+                  <button type="button" class="mode-opt-btn" id="modeArcBtn" data-mode-select="arc">
+                    <span class="mode-opt-name">
+                      <span>5-Min Warm-Up Arc</span>
+                      <span class="arc-mini-dots" aria-hidden="true">
+                        <i style="background:#d47a4e"></i>
+                        <i style="background:#3a9db3"></i>
+                        <i style="background:#e55a3c"></i>
+                        <i style="background:#9ac4dc"></i>
+                        <i style="background:#9680cc"></i>
+                      </span>
+                    </span>
+                    <span class="mode-opt-desc">Earth → Water → Fire → Air → Aether (60s each)</span>
+                  </button>
+                  <button type="button" class="mode-opt-btn" id="modeFusionBtn" data-mode-select="fusion">
+                    <span class="mode-opt-name">Fusion Split</span>
+                    <span class="mode-opt-desc">Opposing elements for Upper &amp; Lower body</span>
+                  </button>
+                  <button type="button" class="mode-opt-btn" id="modePartnerBtn" data-mode-select="partner">
+                    <span class="mode-opt-name">Partner Play</span>
+                    <span class="mode-opt-desc">Opposing Partner A &amp; B + Connection cue</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="controls-row" role="toolbar" aria-label="Deck controls">
-          <!-- Mode Segmented Toggle -->
-          <div class="segmented-control mode-segmented" role="group" aria-label="Element mode">
+        <!-- Right-hand Quiet 3-Icon Cluster -->
+        <div class="rail-right">
+          <!-- Live Timer Pill / Icon -->
+          <div class="popover-anchor">
             <button
               type="button"
-              class="seg-btn is-active"
-              id="modeSingleBtn"
-              data-mode-select="single"
-              data-help="Single: Practice one Element across your whole body."
-              aria-pressed="true"
+              class="rail-icon-btn rail-timer-btn"
+              id="timerPopoverBtn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="timerPopover"
+              aria-label="Timer &amp; Pacer"
+              title="Timer &amp; Pacer"
             >
-              Single
-            </button>
-            <button
-              type="button"
-              class="seg-btn"
-              id="modeFusionBtn"
-              data-mode-select="fusion"
-              data-help="Fusion: Split into two opposing Elements for Upper Body vs. Lower Body."
-              aria-pressed="false"
-            >
-              Fusion
-            </button>
-            <button
-              type="button"
-              class="seg-btn"
-              id="modePartnerBtn"
-              data-mode-select="partner"
-              data-help="Partner: Opposing Elements for Partner A &amp; B, plus Connection cues &amp; partner wildcards."
-              aria-pressed="false"
-            >
-              Partner
-            </button>
-          </div>
-
-          <div class="utility-controls">
-            <!-- Timer Toggle -->
-            <button
-              type="button"
-              class="toggle-pill"
-              id="timerToggleBtn"
-              data-help="Timer: Auto-shift on seconds (15s/30s/60s/Random), musical phrases (4×8/8×8 Tap BPM), or 5m Arc."
-              aria-pressed="false"
-              aria-controls="timerBar"
-            >
-              <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="13" r="8"></circle>
                 <path d="M12 9v4l2.5 2.5"></path>
                 <path d="M9 2h6"></path>
               </svg>
-              <span>Timer</span>
-              <span class="pill-state" id="timerStateText">Off</span>
+              <span class="rail-timer-readout" id="railTimerReadout" hidden>0:30</span>
             </button>
 
-            <!-- Wildcard Toggle -->
-            <button
-              type="button"
-              class="toggle-pill"
-              id="wildcardToggleBtn"
-              data-help="Wildcard: Adds a 4th creative movement constraint (e.g. No straight lines, Eyes closed)."
-              aria-pressed="false"
-              aria-controls="wildcardCard"
-            >
-              <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3z"></path>
-              </svg>
-              <span>Wildcard</span>
-              <span class="pill-state" id="wildcardStateText">Off</span>
-            </button>
+            <!-- Compact Timer Popover -->
+            <div class="floating-popover timer-popover" id="timerPopover" hidden role="dialog" aria-label="Interval Timer">
+              <div class="popover-head">
+                <span class="popover-eyebrow">Auto-Shift Timer</span>
+                <button type="button" class="switch-pill" id="timerToggleBtn" aria-pressed="false">
+                  <span id="timerStateText">Off</span>
+                </button>
+              </div>
 
-            <!-- Guide Toggle -->
-            <button
-              type="button"
-              class="toggle-pill"
-              id="guideToggleBtn"
-              aria-pressed="true"
-              aria-controls="modeGuideCard"
-              title="Show or hide Mode Objective Guide"
-            >
-              <span>? Guide</span>
-            </button>
+              <div class="timer-pop-body" id="timerPopBody">
+                <div class="duration-grid" role="group" aria-label="Interval duration">
+                  <button type="button" class="dur-btn" data-duration="15" aria-pressed="false">15s</button>
+                  <button type="button" class="dur-btn is-active" data-duration="30" aria-pressed="true">30s</button>
+                  <button type="button" class="dur-btn" data-duration="60" aria-pressed="false">60s</button>
+                  <button type="button" class="dur-btn" data-duration="random" aria-pressed="false">15–45s</button>
+                  <button type="button" class="dur-btn" data-duration="4x8" aria-pressed="false">4×8</button>
+                  <button type="button" class="dur-btn" data-duration="8x8" aria-pressed="false">8×8</button>
+                  <button type="button" class="dur-btn dur-btn-arc" data-duration="arc" aria-pressed="false">5m Arc</button>
+                </div>
 
-            <!-- Reset Deck Button -->
-            <button
-              type="button"
-              class="tool-icon-btn"
-              id="resetBtn"
-              data-help="Reset: Unlocks all cards, turns Timer &amp; Wildcard off, returns to Single mode, and draws fresh."
-              aria-label="Reset deck"
-              title="Reset deck (unlock all cards &amp; restore defaults)"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-                <path d="M3 3v5h5"></path>
-              </svg>
-            </button>
+                <div class="timer-pop-bpm" id="tapBpmRow" hidden>
+                  <span class="timer-pop-bpm-hint">Sync to music tempo</span>
+                  <button type="button" class="tap-bpm-btn" id="tapBpmBtn" title="Tap 4 beats of your music">
+                    <span>Tap</span>
+                    <strong id="bpmValueLabel">96 BPM</strong>
+                  </button>
+                </div>
 
-            <!-- Mirror / Fullscreen Mode Trigger -->
-            <button
-              type="button"
-              class="tool-icon-btn"
-              id="mirrorToggleBtn"
-              data-help="Mirror Mode: Hides all menus so the cards fill the whole screen when propped by a mirror (Esc to exit)."
-              aria-pressed="false"
-              aria-label="Enter Mirror Mode"
-              title="Mirror Mode: Fullscreen studio display"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 3 21 3 21 9"></polyline>
-                <polyline points="9 21 3 21 3 15"></polyline>
-                <line x1="21" y1="3" x2="14" y2="10"></line>
-                <line x1="3" y1="21" x2="10" y2="14"></line>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </header>
+                <div class="timer-pop-controls" id="timerControlsRow" hidden>
+                  <div class="timer-ring-readout">
+                    <svg class="timer-ring" viewBox="0 0 40 40" aria-hidden="true">
+                      <circle class="timer-ring-track" cx="20" cy="20" r="16"></circle>
+                      <circle class="timer-ring-fill" id="timerRingFill" cx="20" cy="20" r="16"></circle>
+                    </svg>
+                    <span class="timer-countdown" id="timerCountdown">0:30</span>
+                  </div>
 
-      <!-- COLLAPSIBLE MODE DESCRIPTION & OBJECTIVE CARD -->
-      <section class="mode-guide-card" id="modeGuideCard" aria-label="Mode Description and Objective">
-        <div class="mode-guide-head">
-          <div class="mode-guide-title-wrap">
-            <span class="mode-guide-badge" id="modeGuideBadge">SINGLE MODE • WHOLE-BODY</span>
-            <h2 class="mode-guide-title" id="modeGuideTitle">Embody One Element, One Body Center &amp; One Dynamic</h2>
-          </div>
-          <div class="mode-guide-actions">
-            <button type="button" class="opt-chip opt-chip-jump" id="guideExamplesBtn" title="See visual movement examples for all 5 Elements and 8 Dynamics">
-              <span>✨ Examples</span>
-            </button>
-            <button type="button" class="opt-chip" id="guideHideBtn" title="Hide guide card">
-              <span>Hide</span>
-            </button>
-          </div>
-        </div>
-        <p class="mode-guide-objective" id="modeGuideObjective">
-          <strong>🎯 Objective:</strong> Let the <strong>Element</strong> set your texture, initiate movement from the <strong>Body Center</strong>, and ride the <strong>Dynamic</strong> timing. Lock any card you love, or tap <strong>DRAW / SHIFT</strong> (Space) for a fresh spark.
-        </p>
-      </section>
-
-      <!-- CLEAN 2-TIER STUDIO BAR (Essentials Visible + More Options Drawer) -->
-      <section class="studio-strip-wrap" aria-label="Studio options">
-        <div class="studio-strip">
-          <!-- Essential 1: Ambience + Conditional Volume Slider -->
-          <div class="strip-audio-group">
-            <button
-              type="button"
-              class="opt-chip"
-              id="soundtrackToggleBtn"
-              aria-pressed="false"
-              title="Toggle organic Elemental Sound Effects (or custom Suno MP3s in audio/)"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18V5l12-2v13"></path>
-                <circle cx="6" cy="18" r="3"></circle>
-                <circle cx="18" cy="16" r="3"></circle>
-              </svg>
-              <span>Ambience</span>
-            </button>
-            <div class="strip-vol-wrap" id="stripVolWrap" hidden>
-              <input
-                type="range"
-                class="volume-slider strip-vol-slider"
-                id="soundtrackVolumeSlider"
-                min="10"
-                max="100"
-                value="55"
-                aria-label="Ambience volume"
-              />
-              <span class="strip-vol-val" id="soundtrackVolumeValue">55%</span>
+                  <button type="button" class="pop-action-btn is-playing" id="playPauseBtn" aria-label="Pause timer">
+                    <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                      <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                    </svg>
+                    <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <polygon points="6,4 20,12 6,20"></polygon>
+                    </svg>
+                    <span id="playPauseLabel">Pause</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Essential 2: 5-Minute Elemental Warm-Up Arc -->
-          <button
-            type="button"
-            class="opt-chip opt-chip-arc"
-            id="startArcBtn"
-            title="Start 5-Min Elemental Warm-Up: Earth → Water → Fire → Air → Aether (60s each)"
-          >
-            <span class="arc-mini-dots" aria-hidden="true">
-              <i style="background:#c86d44"></i>
-              <i style="background:#2b7a8c"></i>
-              <i style="background:#d94e36"></i>
-              <i style="background:#8db9d1"></i>
-              <i style="background:#7a68a6"></i>
-            </span>
-            <span>5m Warm-Up Arc</span>
-          </button>
-
-          <!-- Essential 3: Voice Callouts -->
-          <button
-            type="button"
-            class="opt-chip"
-            id="voiceToggleBtn"
-            aria-pressed="false"
-            title="Read changed prompts aloud for eyes-closed practice"
-          >
-            <span>Voice</span>
-          </button>
-
-          <!-- Essential 4: Collapsible More Studio Options Toggle -->
-          <button
-            type="button"
-            class="opt-chip"
-            id="moreOptionsBtn"
-            aria-expanded="false"
-            aria-controls="studioOptionsDrawer"
-            title="Evolve mode, 3s warning, Tap Cards, Partner Connection, and Deck Scope"
-          >
-            <span>⚙ More Options</span>
-            <span class="chip-badge" id="moreOptionsBadge" hidden>0</span>
-            <span id="moreOptionsArrow" aria-hidden="true">▾</span>
-          </button>
-
-          <!-- Right-aligned Quick Jumps -->
-          <div class="strip-jumps">
-            <button type="button" class="opt-chip opt-chip-jump" id="jumpExamplesBtn" title="Visual movement examples for all 5 Elements &amp; 8 Dynamics">
-              <span>Examples</span>
-            </button>
-            <button type="button" class="opt-chip opt-chip-jump" id="jumpSavedBtn" title="Jump to Saved Combos below">
-              <span>Saved</span>
-              <span class="chip-badge" id="savedCountBadge">0</span>
-            </button>
-            <button type="button" class="opt-chip opt-chip-jump" id="jumpFilterBtn" title="Mute specific prompts (like Knees or Floor-bound)">
-              <span>Filter</span>
-              <span class="chip-badge" id="excludedCountBadge" hidden>0</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Tier-2 Collapsible Studio Options Drawer (Tap-Friendly with Plain-English Captions) -->
-        <div class="studio-options-drawer" id="studioOptionsDrawer" hidden>
-          <div class="studio-opt-item">
-            <button type="button" class="opt-chip" id="evolveToggleBtn" aria-pressed="false">
-              <span>Evolve (1)</span>
-            </button>
-            <span class="studio-opt-note">Shift only 1 unlocked card per draw for smooth transitions.</span>
-          </div>
-
-          <div class="studio-opt-item">
-            <button type="button" class="opt-chip is-active" id="warningToggleBtn" aria-pressed="true">
-              <span>3s Warn</span>
-            </button>
-            <span class="studio-opt-note">Gentle amber pulse &amp; pre-cue 3s before timed shifts.</span>
-          </div>
-
-          <div class="studio-opt-item">
-            <button type="button" class="opt-chip is-active" id="tapStageToggleBtn" aria-pressed="true">
-              <span>Tap Cards</span>
-            </button>
-            <span class="studio-opt-note">Tap anywhere on the cards to draw new unlocked prompts.</span>
-          </div>
-
-          <div class="studio-opt-item">
-            <button type="button" class="opt-chip is-active" id="connectionLensToggleBtn" aria-pressed="true">
-              <span>Connection</span>
-            </button>
-            <span class="studio-opt-note">Show shared partnering cue (e.g. Palm-to-Palm) in Partner mode.</span>
-          </div>
-
-          <div class="studio-opt-item">
-            <button type="button" class="opt-chip" id="wildcardScopeBtn" aria-pressed="false">
-              <span id="wildcardScopeLabel">Deck: Solo</span>
-            </button>
-            <span class="studio-opt-note">Solo hides partner wildcards in Single/Fusion; All includes them.</span>
-          </div>
-
-          <div class="studio-opt-item">
-            <button type="button" class="opt-chip opt-chip-jump" id="jumpGuideBtn">
-              <span>? Full Button Guide</span>
-            </button>
-            <span class="studio-opt-note">Jump to the full reference for every control below.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- TIMER BAR (Revealed only when Timer is On) -->
-      <section class="timer-bar" id="timerBar" aria-label="Interval timer" hidden>
-        <div class="timer-bar-inner">
-          <div class="timer-left-cluster">
-            <div class="duration-group" role="group" aria-label="Interval duration">
-              <button type="button" class="dur-btn" data-duration="15" aria-pressed="false">15s</button>
-              <button type="button" class="dur-btn is-active" data-duration="30" aria-pressed="true">30s</button>
-              <button type="button" class="dur-btn" data-duration="60" aria-pressed="false">60s</button>
-              <button type="button" class="dur-btn" data-duration="random" aria-pressed="false" title="Random 15 to 45 seconds">
-                <span class="dur-full">15-45s</span>
-                <span class="dur-short">Rnd</span>
-              </button>
-              <button type="button" class="dur-btn" data-duration="4x8" aria-pressed="false" title="4 sets of 8 beats synced to Tap BPM">4×8</button>
-              <button type="button" class="dur-btn" data-duration="8x8" aria-pressed="false" title="8 sets of 8 beats synced to Tap BPM">8×8</button>
-              <button type="button" class="dur-btn" data-duration="arc" aria-pressed="false" title="5-Minute Elemental Warm-Up Arc">Arc</button>
-            </div>
-
-            <!-- Tap BPM Button -->
+          <!-- Audio Popover Trigger -->
+          <div class="popover-anchor">
             <button
               type="button"
-              class="tap-bpm-btn"
-              id="tapBpmBtn"
-              hidden
-              title="Tap 4 beats of your music to sync phrase shifts"
+              class="rail-icon-btn"
+              id="audioPopoverBtn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="audioPopover"
+              aria-label="Soundscape &amp; Audio"
+              title="Soundscape, Chimes &amp; Voice"
             >
-              <span>Tap</span>
-              <strong id="bpmValueLabel">96 BPM</strong>
-            </button>
-
-            <!-- 5-Minute Arc Progress Dots -->
-            <div class="arc-status-pill" id="arcStatusPill" hidden aria-live="polite">
-              <span class="arc-dots" id="arcDots"></span>
-              <span class="arc-step-label" id="arcStepLabel">Earth 1/5</span>
-            </div>
-          </div>
-
-          <div class="timer-readout-group">
-            <div class="timer-ring-wrap" aria-hidden="true">
-              <svg class="timer-ring" viewBox="0 0 40 40">
-                <circle class="timer-ring-track" cx="20" cy="20" r="16"></circle>
-                <circle class="timer-ring-fill" id="timerRingFill" cx="20" cy="20" r="16"></circle>
-              </svg>
-            </div>
-            <span class="timer-countdown" id="timerCountdown" aria-live="off">0:30</span>
-          </div>
-
-          <div class="timer-actions">
-            <!-- Chime Toggle -->
-            <button
-              type="button"
-              class="icon-pill is-active"
-              id="audioToggleBtn"
-              aria-pressed="true"
-              aria-label="Toggle transition chime"
-              title="Toggle elemental transition chime"
-            >
-              <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                 <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
               </svg>
-              <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <line x1="23" y1="9" x2="17" y2="15"></line>
-                <line x1="17" y1="9" x2="23" y2="15"></line>
-              </svg>
-              <span class="icon-pill-label" id="audioStateLabel">Chime</span>
+              <span class="rail-active-dot" id="audioActiveDot" hidden></span>
             </button>
 
-            <!-- Play / Pause -->
-            <button
-              type="button"
-              class="icon-pill play-pause-btn is-playing"
-              id="playPauseBtn"
-              aria-label="Pause timer"
-            >
-              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-              </svg>
-              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="6,4 20,12 6,20"></polygon>
-              </svg>
-              <span class="icon-pill-label" id="playPauseLabel">Pause</span>
-            </button>
+            <!-- Compact Audio Popover -->
+            <div class="floating-popover audio-popover" id="audioPopover" hidden role="dialog" aria-label="Studio Audio">
+              <span class="popover-eyebrow">Studio Sound</span>
+
+              <div class="audio-row">
+                <div class="audio-row-text">
+                  <strong>Elemental Ambience</strong>
+                  <span>Organic river, fire, wind &amp; cavern beds</span>
+                </div>
+                <button type="button" class="switch-pill" id="soundtrackToggleBtn" aria-pressed="false">
+                  <span id="soundtrackStateText">Off</span>
+                </button>
+              </div>
+
+              <div class="audio-slider-row" id="soundtrackVolRow" hidden>
+                <span class="audio-slider-label">Volume</span>
+                <input
+                  type="range"
+                  class="volume-slider"
+                  id="soundtrackVolumeSlider"
+                  min="10"
+                  max="100"
+                  value="55"
+                  aria-label="Ambience volume"
+                />
+                <span class="audio-slider-val" id="soundtrackVolumeValue">55%</span>
+              </div>
+
+              <div class="audio-row">
+                <div class="audio-row-text">
+                  <strong>Elemental Chimes</strong>
+                  <span>Resonant draw &amp; shift sound signatures</span>
+                </div>
+                <button type="button" class="switch-pill is-active" id="audioToggleBtn" aria-pressed="true">
+                  <span id="audioStateLabel">On</span>
+                </button>
+              </div>
+
+              <div class="audio-row">
+                <div class="audio-row-text">
+                  <strong>Voice Callouts</strong>
+                  <span>Speak changed prompts for eyes-closed flow</span>
+                </div>
+                <button type="button" class="switch-pill" id="voiceToggleBtn" aria-pressed="false">
+                  <span id="voiceStateText">Off</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="timer-progress-track" aria-hidden="true">
-          <div class="timer-progress-bar" id="timerProgressBar"></div>
+          <!-- Studio Drawer Trigger -->
+          <button
+            type="button"
+            class="rail-icon-btn"
+            id="studioDrawerBtn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="studioDrawer"
+            aria-label="Studio Controls, Atlas, Saved &amp; Filter"
+            title="Studio Controls, Atlas, Saved &amp; Filter"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <span class="rail-badge" id="drawerCountBadge" hidden>0</span>
+          </button>
         </div>
-      </section>
+      </header>
 
-      <!-- CENTER STAGE: THE CARDS -->
+      <!-- Whisper Thin Timer Progress Line (Visible only when Timer is ON) -->
+      <div class="stage-timer-track" id="stageTimerTrack" hidden aria-hidden="true">
+        <div class="stage-timer-fill" id="timerProgressBar"></div>
+      </div>
+
+      <!-- Guided 5-Min Arc Micro-Ribbon (Visible ONLY during active Arc) -->
+      <div class="arc-ribbon" id="arcStatusPill" hidden aria-live="polite">
+        <span class="arc-dots" id="arcDots"></span>
+        <span class="arc-step-label" id="arcStepLabel">Earth · 1 of 5</span>
+        <button type="button" class="arc-stop-btn" id="arcStopBtn" title="End Warm-Up Arc">End Arc</button>
+      </div>
+
+      <!-- ===================================================================
+           FOCUS ELEMENT 2: UNIFIED HERO PROMPT STAGE
+           Single cohesive focal anchor (Pure 1 OR Unified Trio)
+           =================================================================== -->
       <main class="stage" id="stage" aria-live="polite">
-        <div class="cards-grid">
-          <!-- CARD 1: ELEMENT -->
-          <section class="card card-element" id="elementCard" aria-label="Element prompt">
-            <!-- Single Mode View -->
-            <div class="element-slot element-slot-single" id="singleElementSlot" data-lock-key="element">
-              <div class="element-accent-bar" aria-hidden="true"></div>
-              <div class="element-watermark" id="singleWatermark" aria-hidden="true"></div>
-              <div class="card-header">
-                <span class="card-kicker">Element</span>
+
+        <!-- SINGLE-MODE HERO COMPOSITION -->
+        <section class="hero-monolith" id="singleHero" aria-label="Active Movement Prompt">
+          <!-- Primary Elemental Focal Block -->
+          <div class="element-hero-block" id="singleElementSlot" data-lock-key="element">
+            <div class="hero-kicker-row">
+              <div class="hero-kicker-left">
+                <span class="element-crest" id="singleCrest" aria-hidden="true"></span>
+                <span class="hero-kicker">Element</span>
+              </div>
+              <div class="hero-kicker-actions">
+                <button
+                  type="button"
+                  class="subtle-action-btn"
+                  id="singleFeelBtn"
+                  aria-label="Movement examples for this Element"
+                  title="How to feel this Element"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 16v-4"></path>
+                    <circle cx="12" cy="8" r="0.6" fill="currentColor"></circle>
+                  </svg>
+                  <span>Feel It</span>
+                </button>
                 <button
                   type="button"
                   class="lock-btn"
                   data-lock-target="element"
                   aria-pressed="false"
-                  aria-label="Lock Element card"
+                  aria-label="Lock Element"
                   title="Lock / Unlock Element"
                 >
-                  <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="5" y="11" width="14" height="10" rx="2"></rect>
                     <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
                   </svg>
-                  <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="5" y="11" width="14" height="10" rx="2"></rect>
                     <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
                   </svg>
                 </button>
               </div>
-              <div class="card-body">
-                <div class="element-name" id="singleElementName">Earth</div>
-                <div class="element-cue" id="singleElementCue">Heavy • Grounded • Bound</div>
-                <div class="element-imagery" id="singleElementImagery">Push into the floor</div>
-              </div>
             </div>
 
-            <!-- Dual-Element Split View (Fusion: Upper/Lower • Partner: Partner A/B) -->
-            <div class="fusion-split" id="fusionSplit" hidden>
-              <div class="element-slot element-slot-half" id="upperElementSlot" data-lock-key="elementUpper">
-                <div class="element-accent-bar" aria-hidden="true"></div>
-                <div class="element-watermark" id="upperWatermark" aria-hidden="true"></div>
-                <div class="card-header">
-                  <span class="card-kicker" id="upperSlotKicker">Upper Body</span>
+            <h1 class="element-display-title" id="singleElementName">Earth</h1>
+            <p class="element-essence" id="singleElementCue">Heavy · Grounded · Bound</p>
+            <p class="element-imagery" id="singleElementImagery">Push into the floor</p>
+
+            <!-- Pure 1 Quiet Graduation Pill (visible only in Pure 1 mode) -->
+            <div class="pure-expand-row" id="pureExpandRow">
+              <button type="button" class="pure-expand-pill" id="pureToTrioBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Layer Body Center &amp; Dynamic</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Unified Trio Companion Tray (Seamlessly attached below gold hairline in Trio mode) -->
+          <div class="companion-tray" id="companionTray">
+            <div class="companion-divider" aria-hidden="true"></div>
+            <div class="companion-grid">
+              <!-- Companion A: Body Center -->
+              <article class="companion-cell" id="bodyCenterCard" data-lock-key="bodyCenter" aria-label="Body Center prompt">
+                <div class="companion-head">
+                  <span class="companion-kicker-wrap">
+                    <span class="somatic-glyph" id="bodyCenterGlyph" aria-hidden="true"></span>
+                    <span class="companion-kicker">Body Center</span>
+                  </span>
                   <button
                     type="button"
-                    class="lock-btn"
-                    id="upperLockBtn"
-                    data-lock-target="elementUpper"
+                    class="lock-btn lock-btn-sm"
+                    data-lock-target="bodyCenter"
                     aria-pressed="false"
-                    aria-label="Lock Upper Body Element"
-                    title="Lock / Unlock Upper Body Element"
+                    aria-label="Lock Body Center"
+                    title="Lock / Unlock Body Center"
                   >
-                    <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="5" y="11" width="14" height="10" rx="2"></rect>
                       <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
                     </svg>
-                    <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="5" y="11" width="14" height="10" rx="2"></rect>
                       <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
                     </svg>
                   </button>
                 </div>
-                <div class="card-body">
-                  <div class="element-name" id="upperElementName">Air</div>
-                  <div class="element-cue" id="upperElementCue">Light • Buoyant • Suspended</div>
-                  <div class="element-imagery" id="upperElementImagery">Float &amp; hover</div>
+                <div class="companion-value" id="bodyCenterValue">Ribs</div>
+                <div class="companion-cue" id="bodyCenterCue">Let your ribcage initiate every curve and redirect</div>
+              </article>
+
+              <!-- Companion B: Dynamic / Time (with live motion curve!) -->
+              <article class="companion-cell" id="dynamicCard" data-lock-key="dynamic" aria-label="Dynamic and Time prompt">
+                <div class="companion-head">
+                  <span class="companion-kicker-wrap">
+                    <span class="companion-kicker">Dynamic · Time</span>
+                  </span>
+                  <div class="companion-head-right">
+                    <button
+                      type="button"
+                      class="mini-feel-btn"
+                      id="dynamicFeelBtn"
+                      aria-label="Examples for this Dynamic"
+                      title="How to dance this Dynamic"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 16v-4"></path>
+                        <circle cx="12" cy="8" r="0.6" fill="currentColor"></circle>
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="lock-btn lock-btn-sm"
+                      data-lock-target="dynamic"
+                      aria-pressed="false"
+                      aria-label="Lock Dynamic"
+                      title="Lock / Unlock Dynamic"
+                    >
+                      <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                        <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
+                      </svg>
+                      <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
-              </div>
-
-              <div class="element-slot element-slot-half" id="lowerElementSlot" data-lock-key="elementLower">
-                <div class="element-accent-bar" aria-hidden="true"></div>
-                <div class="element-watermark" id="lowerWatermark" aria-hidden="true"></div>
-                <div class="card-header">
-                  <span class="card-kicker" id="lowerSlotKicker">Lower Body</span>
-                  <button
-                    type="button"
-                    class="lock-btn"
-                    id="lowerLockBtn"
-                    data-lock-target="elementLower"
-                    aria-pressed="false"
-                    aria-label="Lock Lower Body Element"
-                    title="Lock / Unlock Lower Body Element"
-                  >
-                    <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                      <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
-                    </svg>
-                    <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                      <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-                    </svg>
-                  </button>
+                <div class="companion-title-row">
+                  <div class="companion-value" id="dynamicValue">Sustained</div>
+                  <div class="live-curve-badge" id="dynamicCurveLive" aria-hidden="true"></div>
                 </div>
-                <div class="card-body">
-                  <div class="element-name" id="lowerElementName">Earth</div>
-                  <div class="element-cue" id="lowerElementCue">Heavy • Grounded • Bound</div>
-                  <div class="element-imagery" id="lowerElementImagery">Push into the floor</div>
+                <div class="companion-cue" id="dynamicCue">Smooth, unbroken flow through honey</div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- DUAL-MODE SPLIT COMPOSITION (FUSION: UPPER/LOWER · PARTNER: A/B) -->
+        <section class="dual-stage" id="fusionSplit" hidden aria-label="Dual Element Prompt">
+          <div class="dual-cards-row">
+            <article class="dual-element-panel" id="upperElementSlot" data-lock-key="elementUpper">
+              <div class="hero-kicker-row">
+                <div class="hero-kicker-left">
+                  <span class="element-crest" id="upperCrest" aria-hidden="true"></span>
+                  <span class="hero-kicker" id="upperSlotKicker">Upper Body</span>
                 </div>
+                <button
+                  type="button"
+                  class="lock-btn lock-btn-sm"
+                  id="upperLockBtn"
+                  data-lock-target="elementUpper"
+                  aria-pressed="false"
+                  aria-label="Lock Upper Body Element"
+                  title="Lock / Unlock Upper Body Element"
+                >
+                  <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                    <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
+                  </svg>
+                  <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                  </svg>
+                </button>
               </div>
-            </div>
+              <div class="dual-element-title" id="upperElementName">Air</div>
+              <div class="dual-element-essence" id="upperElementCue">Light · Buoyant · Suspended</div>
+              <div class="dual-element-imagery" id="upperElementImagery">Float &amp; hover</div>
+            </article>
 
-            <!-- Partner Connection Bridge -->
-            <div class="connection-bridge" id="connectionBridge" data-lock-key="connection" hidden>
-              <div class="connection-bridge-text">
-                <span class="connection-kicker">Connection</span>
-                <span class="connection-value" id="connectionValue">Palm-to-Palm</span>
+            <article class="dual-element-panel" id="lowerElementSlot" data-lock-key="elementLower">
+              <div class="hero-kicker-row">
+                <div class="hero-kicker-left">
+                  <span class="element-crest" id="lowerCrest" aria-hidden="true"></span>
+                  <span class="hero-kicker" id="lowerSlotKicker">Lower Body</span>
+                </div>
+                <button
+                  type="button"
+                  class="lock-btn lock-btn-sm"
+                  id="lowerLockBtn"
+                  data-lock-target="elementLower"
+                  aria-pressed="false"
+                  aria-label="Lock Lower Body Element"
+                  title="Lock / Unlock Lower Body Element"
+                >
+                  <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                    <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
+                  </svg>
+                  <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                  </svg>
+                </button>
               </div>
-              <button
-                type="button"
-                class="lock-btn lock-btn-sm"
-                data-lock-target="connection"
-                aria-pressed="false"
-                aria-label="Lock Connection cue"
-                title="Lock / Unlock Connection cue"
-              >
-                <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                  <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
-                </svg>
-                <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-                </svg>
-              </button>
-            </div>
-          </section>
+              <div class="dual-element-title" id="lowerElementName">Earth</div>
+              <div class="dual-element-essence" id="lowerElementCue">Heavy · Grounded · Bound</div>
+              <div class="dual-element-imagery" id="lowerElementImagery">Push into the floor</div>
+            </article>
+          </div>
 
-          <!-- CARD 2: BODY CENTER -->
-          <section class="card card-variable" id="bodyCenterCard" data-lock-key="bodyCenter" aria-label="Body Center prompt">
-            <div class="card-header">
-              <span class="card-kicker">Body Center</span>
-              <button
-                type="button"
-                class="lock-btn"
-                data-lock-target="bodyCenter"
-                aria-pressed="false"
-                aria-label="Lock Body Center card"
-                title="Lock / Unlock Body Center"
-              >
-                <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                  <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
-                </svg>
-                <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-                </svg>
-              </button>
+          <!-- Partner Connection Medallion Bridge -->
+          <div class="connection-medallion" id="connectionBridge" data-lock-key="connection" hidden>
+            <div class="connection-medallion-text">
+              <span class="connection-kicker">Connection</span>
+              <span class="connection-value" id="connectionValue">Palm-to-Palm</span>
             </div>
-            <div class="card-body">
-              <div class="prompt-value" id="bodyCenterValue">Ribs</div>
-              <div class="dynamic-cue" id="bodyCenterCue">Let your ribcage initiate every curve and redirect</div>
-            </div>
-          </section>
+            <button
+              type="button"
+              class="lock-btn lock-btn-sm"
+              data-lock-target="connection"
+              aria-pressed="false"
+              aria-label="Lock Connection cue"
+              title="Lock / Unlock Connection cue"
+            >
+              <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
+              </svg>
+              <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+            </button>
+          </div>
 
-          <!-- CARD 3: DYNAMIC / TIME -->
-          <section class="card card-variable" id="dynamicCard" data-lock-key="dynamic" aria-label="Dynamic and Time prompt">
-            <div class="card-header">
-              <span class="card-kicker">Dynamic / Time</span>
-              <button
-                type="button"
-                class="lock-btn"
-                data-lock-target="dynamic"
-                aria-pressed="false"
-                aria-label="Lock Dynamic card"
-                title="Lock / Unlock Dynamic"
-              >
-                <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                  <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
-                </svg>
-                <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-                </svg>
-              </button>
+          <!-- Dual-Mode Companion Tray (reuses Body Center & Dynamic mirror values in Trio mode) -->
+          <div class="dual-companion-bar" id="dualCompanionBar">
+            <div class="dual-companion-chip" id="dualBodyChip">
+              <span class="dual-chip-kicker">Body Center</span>
+              <strong id="dualBodyValue">Ribs</strong>
             </div>
-            <div class="card-body">
-              <div class="prompt-value" id="dynamicValue">Sustained</div>
-              <div class="dynamic-cue" id="dynamicCue">Smooth, unbroken flow through honey</div>
+            <span class="dual-chip-sep" aria-hidden="true"></span>
+            <div class="dual-companion-chip" id="dualDynChip">
+              <span class="dual-chip-kicker">Dynamic</span>
+              <strong id="dualDynValue">Sustained</strong>
+              <span class="dual-chip-curve" id="dualDynCurve" aria-hidden="true"></span>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
-        <!-- CARD 4: WILDCARD CONSTRAINT -->
-        <section class="card card-wildcard" id="wildcardCard" data-lock-key="wildcard" aria-label="Wildcard Constraint" hidden>
-          <div class="wildcard-content">
-            <span class="card-kicker wildcard-kicker">
-              <svg class="kicker-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path>
+        <!-- OPTIONAL WILDCARD FOIL RIBBON (Hidden by default unless turned On) -->
+        <section class="wildcard-ribbon" id="wildcardCard" data-lock-key="wildcard" aria-label="Wildcard Constraint" hidden>
+          <div class="wildcard-inner">
+            <span class="wildcard-kicker">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l2.2 6.8L21 12l-6.8 2.2L12 22l-2.2-6.8L3 12l6.8-2.2L12 2z"></path>
               </svg>
               Wildcard
             </span>
-            <div class="wildcard-value" id="wildcardValue">No straight lines</div>
+            <span class="wildcard-value" id="wildcardValue">No straight lines</span>
           </div>
           <button
             type="button"
-            class="lock-btn"
+            class="lock-btn lock-btn-sm"
             data-lock-target="wildcard"
             aria-pressed="false"
-            aria-label="Lock Wildcard card"
+            aria-label="Lock Wildcard"
             title="Lock / Unlock Wildcard"
           >
-            <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2"></rect>
               <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
             </svg>
-            <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2"></rect>
               <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
             </svg>
           </button>
         </section>
+
       </main>
 
-      <!-- BOTTOM ACTION BAR: Undo + Oversized DRAW/SHIFT + Favorite Bookmark -->
-      <footer class="action-bar">
+      <!-- ===================================================================
+           FOCUS ELEMENT 3: SCULPTED PRIMARY ACTION DOCK
+           Quiet Undo + Illuminated AAA DRAW Trigger + Quiet Bookmark
+           =================================================================== -->
+      <footer class="action-dock" id="actionDock">
         <button
           type="button"
-          class="action-side-btn"
+          class="dock-satellite-btn"
           id="undoBtn"
-          data-help="Undo (<): Steps back to your previous prompt combo (shortcut: Z)."
           disabled
-          aria-label="Previous combo"
-          title="Go back to previous draw (Z)"
+          aria-label="Previous prompt"
+          title="Previous draw (Z)"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
 
         <button
           type="button"
-          class="draw-btn"
+          class="draw-trigger"
           id="drawBtn"
-          data-help="DRAW / SHIFT: Deals new prompts for all unlocked cards (shortcut: Spacebar)."
-          aria-label="Draw or shift unlocked cards"
+          aria-label="Draw next movement prompt"
         >
-          <span class="draw-btn-label" id="drawBtnLabel">DRAW / SHIFT</span>
-          <span class="draw-btn-evolve-badge" id="evolveBadge" hidden>EVOLVE • 1</span>
-          <span class="draw-btn-hint" aria-hidden="true">SPACE</span>
+          <span class="draw-trigger-sheen" aria-hidden="true"></span>
+          <span class="draw-trigger-label" id="drawBtnLabel">DRAW</span>
+          <span class="draw-evolve-pill" id="evolveBadge" hidden>EVOLVE · 1</span>
+          <span class="draw-keycap" aria-hidden="true">SPACE</span>
         </button>
 
         <button
           type="button"
-          class="action-side-btn star-btn"
+          class="dock-satellite-btn star-btn"
           id="saveComboBtn"
-          data-help="Save (★): Bookmarks the current combo into Saved Combos below so you can revisit it anytime."
           aria-pressed="false"
-          aria-label="Save favorite combo"
-          title="Bookmark this combo"
+          aria-label="Bookmark this prompt"
+          title="Save to Bookmarks"
         >
-          <svg class="star-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="star-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
           </svg>
           <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -710,129 +686,294 @@
     </div>
 
     <!-- =====================================================================
-         ZONE 2: ON-PAGE CUSTOMIZATION (Saved Combos & Prompt Deck Filter)
-         Directly accessible by scrolling or tapping Saved / Filter above
+         CONTEXTUAL "FEEL IT" MICRO-PEEK MODAL (Inline Movement Examples)
          ===================================================================== -->
-    <section class="deck-customize" id="customizeSection" aria-label="Deck customization and saved combos">
-      <div class="customize-header-bar">
-        <span class="customize-eyebrow">Deck Customization &amp; Saved Combos</span>
-        <button type="button" class="back-to-stage-btn" id="backToStageBtn">
-          ↑ Back to Stage
+    <div class="peek-backdrop" id="feelPeekBackdrop" hidden>
+      <div class="feel-peek-card" id="feelPeekCard" role="dialog" aria-modal="true" aria-labelledby="feelPeekTitle">
+        <div class="peek-head">
+          <div class="peek-title-group">
+            <span class="peek-eyebrow" id="feelPeekEyebrow">Embodying Earth</span>
+            <h2 class="peek-title" id="feelPeekTitle">Earth</h2>
+          </div>
+          <button type="button" class="close-circle-btn" id="feelPeekCloseBtn" aria-label="Close examples">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <p class="peek-sensory" id="feelPeekSensory"></p>
+        <ul class="peek-examples" id="feelPeekExamples"></ul>
+        <div class="peek-foot">
+          <button type="button" class="peek-atlas-link" id="feelOpenAtlasBtn">Open Full Movement Atlas →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         GLASS SLIDE-OVER STUDIO DRAWER (Settings · Atlas · Saved · Filter)
+         Zero page scroll — every power tool lives cleanly here
+         ===================================================================== -->
+    <div class="drawer-backdrop" id="studioDrawerBackdrop" hidden></div>
+    <aside class="studio-drawer" id="studioDrawer" hidden role="dialog" aria-modal="true" aria-label="Studio Controls">
+      <div class="drawer-head">
+        <div class="drawer-brand">
+          <span class="drawer-title">Studio</span>
+          <span class="drawer-sub">Fleur de Dance</span>
+        </div>
+        <button type="button" class="close-circle-btn" id="closeDrawerBtn" aria-label="Close Studio Drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
         </button>
       </div>
 
-      <div class="customize-grid">
-        <!-- ELEMENTS & DYNAMICS VISUAL MOVEMENT GUIDE (Full Span) -->
-        <section class="customize-card customize-card-full" id="movementGuideSection" aria-labelledby="movementGuideHeading">
-          <div class="customize-card-head">
-            <div>
-              <h2 class="customize-card-title" id="movementGuideHeading">Elements &amp; Dynamics: Imagery &amp; Movement Examples</h2>
-              <p class="customize-card-sub">Visual imagery and physical movement ideas for all 5 Elements and 8 Dynamics. Tap any card's Practice or Try button to load it onto the stage.</p>
+      <nav class="drawer-tabs" role="tablist" aria-label="Studio Sections">
+        <button type="button" class="drawer-tab is-active" data-drawer-tab="controls" role="tab" aria-selected="true">Controls</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="atlas" role="tab" aria-selected="false">Atlas</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="saved" role="tab" aria-selected="false">
+          <span>Saved</span>
+          <span class="tab-count" id="savedCountBadge">0</span>
+        </button>
+        <button type="button" class="drawer-tab" data-drawer-tab="filter" role="tab" aria-selected="false">
+          <span>Filter</span>
+          <span class="tab-count" id="excludedCountBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="drawer-body">
+        <!-- TAB 1: STUDIO CONTROLS -->
+        <div class="drawer-panel" id="tabControls" data-tab-panel="controls">
+          <div class="drawer-group">
+            <h3 class="drawer-group-title">Stage Presentation</h3>
+            <div class="drawer-depth-grid">
+              <button type="button" class="drawer-depth-card" id="drawerPureBtn" data-depth-select="pure">
+                <strong>Pure 1 Focus</strong>
+                <span>One living Element only — zero distraction</span>
+              </button>
+              <button type="button" class="drawer-depth-card is-active" id="drawerTrioBtn" data-depth-select="trio">
+                <strong>Unified Trio</strong>
+                <span>Element hero + Body Center &amp; Dynamic</span>
+              </button>
             </div>
           </div>
 
-          <h3 class="gallery-subhead">The 5 Elements</h3>
-          <div class="elements-gallery" id="elementsGallery"></div>
+          <div class="drawer-group">
+            <h3 class="drawer-group-title">Movement Constraints</h3>
+            <div class="drawer-setting-row">
+              <div>
+                <strong>Wildcard Constraint</strong>
+                <span>Adds a creative rule (e.g. No straight lines)</span>
+              </div>
+              <button type="button" class="switch-pill" id="wildcardToggleBtn" aria-pressed="false">
+                <span id="wildcardStateText">Off</span>
+              </button>
+            </div>
 
-          <h3 class="gallery-subhead gallery-subhead-spaced">Dynamic / Time Qualities</h3>
-          <div class="dynamics-gallery" id="dynamicsGallery"></div>
-        </section>
+            <div class="drawer-setting-row">
+              <div>
+                <strong>Evolve Mode (Shift 1)</strong>
+                <span>Changes only one unlocked prompt per draw</span>
+              </div>
+              <button type="button" class="switch-pill" id="evolveToggleBtn" aria-pressed="false">
+                <span id="evolveStateText">Off</span>
+              </button>
+            </div>
 
-        <!-- BUTTON QUICK GUIDE (Full Span) -->
-        <section class="customize-card customize-card-full" id="guideSection" aria-labelledby="guideHeading">
-          <div class="customize-card-head">
-            <div>
-              <h2 class="customize-card-title" id="guideHeading">Button &amp; Controls Guide</h2>
-              <p class="customize-card-sub">Quick reference for every studio toggle, timer option, and deck tool on the stage above.</p>
+            <div class="drawer-setting-row">
+              <div>
+                <strong>Partner Connection Cue</strong>
+                <span>Shows shared partnering lens in Partner mode</span>
+              </div>
+              <button type="button" class="switch-pill is-active" id="connectionLensToggleBtn" aria-pressed="true">
+                <span id="connectionStateText">On</span>
+              </button>
+            </div>
+
+            <div class="drawer-setting-row">
+              <div>
+                <strong>Wildcard Deck Scope</strong>
+                <span>Solo hides partner rules in Solo &amp; Fusion</span>
+              </div>
+              <button type="button" class="switch-pill" id="wildcardScopeBtn" aria-pressed="false">
+                <span id="wildcardScopeLabel">Solo</span>
+              </button>
             </div>
           </div>
-          <dl class="guide-grid">
-            <div class="guide-item">
-              <dt>Single / Fusion / Partner</dt>
-              <dd>Switch between <strong>1 Element</strong>, opposing <strong>Upper vs. Lower Body</strong> Elements, or <strong>Partner A &amp; B</strong> Elements.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Timer &amp; Tap BPM (4×8 / 8×8)</dt>
-              <dd>Auto-shifts on fixed seconds, random 15-45s, or musical phrases synced to your music via <strong>Tap BPM</strong>.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Wildcard</dt>
-              <dd>Reveals a 4th creative movement constraint (e.g., <em>No straight lines</em>, <em>Eyes closed</em>, or partner rules).</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Ambience &amp; Volume Slider</dt>
-              <dd>Plays organic elemental sound effects (water, fire crackle, wind, cavern, space) that crossfade on shift, or custom Suno MP3s dropped in <code>audio/</code>.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Evolve (1)</dt>
-              <dd>Changes only <strong>one</strong> unlocked card per draw so you can practice smooth, seamless mid-phrase transitions.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Voice</dt>
-              <dd>Speaks only the newly changed prompts aloud after each shift, built for eyes-closed or no-screen practice.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>3s Warn</dt>
-              <dd>Triggers a gentle amber pulse and soft double-tap pre-cue 3 seconds before a timed shift arrives.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Tap Cards</dt>
-              <dd>Lets you tap anywhere on the prompt cards to shift unlocked variables (card Lock buttons stay isolated).</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Connection</dt>
-              <dd>In <strong>Partner</strong> mode, shows a shared connection cue (e.g., <em>Palm-to-Palm</em>, <em>Shared Weight</em>) between Partner A &amp; B.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Deck: Solo / All</dt>
-              <dd><strong>Solo</strong> hides partner wildcards in Single &amp; Fusion modes; <strong>All</strong> includes partner wildcards everywhere. Partner mode always includes them.</dd>
-            </div>
-            <div class="guide-item">
-              <dt>5m Arc</dt>
-              <dd>Starts a guided 5-minute warm-up progressing <strong>Earth → Water → Fire → Air → Aether</strong> (60s per Element, sub-shifting Body Center &amp; Dynamic every 20s).</dd>
-            </div>
-            <div class="guide-item">
-              <dt>Lock Icons, Undo (&lt;), Save (★), Reset &amp; Mirror</dt>
-              <dd><strong>Lock</strong> freezes individual cards; <strong>&lt;</strong> (or <code>Z</code>) undoes; <strong>★</strong> bookmarks a combo; <strong>Reset</strong> clears locks &amp; toggles; <strong>Mirror</strong> hides menus for fullscreen studio viewing.</dd>
-            </div>
-          </dl>
-        </section>
 
-        <!-- SAVED FAVORITE COMBOS PANEL -->
-        <section class="customize-card" id="savedSection" aria-labelledby="savedHeading">
-          <div class="customize-card-head">
-            <div>
-              <h2 class="customize-card-title" id="savedHeading">Saved Combos</h2>
-              <p class="customize-card-sub">Tap ★ beside DRAW / SHIFT to bookmark a combo. Tap any saved combo to reload it.</p>
+          <div class="drawer-group">
+            <h3 class="drawer-group-title">Studio Environment</h3>
+            <div class="drawer-setting-row">
+              <div>
+                <strong>3-Second Shift Warning</strong>
+                <span>Gentle amber glow &amp; double-tap before shifts</span>
+              </div>
+              <button type="button" class="switch-pill is-active" id="warningToggleBtn" aria-pressed="true">
+                <span id="warningStateText">On</span>
+              </button>
+            </div>
+
+            <div class="drawer-setting-row">
+              <div>
+                <strong>Tap Anywhere to Draw</strong>
+                <span>Tap open canvas to deal next unlocked prompt</span>
+              </div>
+              <button type="button" class="switch-pill" id="tapStageToggleBtn" aria-pressed="false">
+                <span id="tapStageStateText">Off</span>
+              </button>
             </div>
           </div>
+
+          <div class="drawer-group drawer-quick-actions">
+            <button type="button" class="drawer-action-btn" id="mirrorToggleBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <span>Mirror Fullscreen Mode</span>
+            </button>
+
+            <button type="button" class="drawer-action-btn" id="exportCardBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Save Prompt Card (PNG)</span>
+            </button>
+
+            <button type="button" class="drawer-action-btn drawer-action-subtle" id="resetBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Reset Deck &amp; Unlock All</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: MOVEMENT ATLAS (Elements & Dynamics Visual Gallery) -->
+        <div class="drawer-panel" id="tabAtlas" data-tab-panel="atlas" hidden>
+          <p class="drawer-intro">Tap any Element or Dynamic below to load it straight onto the studio stage.</p>
+          <h3 class="drawer-group-title">The 5 Elements</h3>
+          <div class="atlas-elements-list" id="elementsGallery"></div>
+
+          <h3 class="drawer-group-title drawer-group-spaced">Dynamic · Time Qualities</h3>
+          <div class="atlas-dynamics-list" id="dynamicsGallery"></div>
+        </div>
+
+        <!-- TAB 3: SAVED COMBOS -->
+        <div class="drawer-panel" id="tabSaved" data-tab-panel="saved" hidden>
+          <p class="drawer-intro">Tap ★ beside DRAW anytime a movement combination inspires you.</p>
           <div class="saved-list" id="savedCombosList"></div>
-        </section>
+        </div>
 
-        <!-- DECK FILTER / PROMPT EXCLUSIONS PANEL -->
-        <section class="customize-card" id="filterSection" aria-labelledby="filterHeading">
-          <div class="customize-card-head">
-            <div>
-              <h2 class="customize-card-title" id="filterHeading">Deck Filter (Mute Prompts)</h2>
-              <p class="customize-card-sub">Tap any prompt below to temporarily exclude it from draws (great for avoiding floorwork or sensitive joints).</p>
-            </div>
-            <div class="filter-presets">
-              <button type="button" class="filter-preset-btn" id="filterNoFloorBtn">No Floor / Knees</button>
-              <button type="button" class="filter-preset-btn" id="filterEnableAllBtn">Enable All</button>
-            </div>
+        <!-- TAB 4: DECK FILTER -->
+        <div class="drawer-panel" id="tabFilter" data-tab-panel="filter" hidden>
+          <p class="drawer-intro">Mute individual prompts to tailor sessions around floor space or sensitive joints.</p>
+          <div class="filter-presets">
+            <button type="button" class="filter-preset-btn" id="filterNoFloorBtn">No Floor / Knees</button>
+            <button type="button" class="filter-preset-btn" id="filterEnableAllBtn">Enable All</button>
           </div>
           <div class="filter-sections" id="filterSections"></div>
-        </section>
+        </div>
       </div>
+    </aside>
 
-      <div class="page-studio-footer">
-        <span>The Elemental Deck • Fleur De Dance</span>
-        <span>Organic Elemental SFX active • Drop optional Suno MP3s in <code>audio/</code> anytime</span>
+    <!-- =====================================================================
+         SCREEN 1: FIRST-TIME WELCOME GATE (STRICTLY 3 FOCUS ELEMENTS)
+         1. Atmospheric Hero Title  |  2. Three-Path Picker  |  3. Enter CTA
+         ===================================================================== -->
+    <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeHeading">
+      <div class="welcome-inner">
+        <!-- Welcome Focus 1: Hero Title & Brand -->
+        <div class="welcome-hero">
+          <div class="welcome-brand-tag">Fleur de Dance Studio</div>
+          <h1 class="welcome-title" id="welcomeHeading">The Elemental Deck</h1>
+          <p class="welcome-promise">Draw a movement quality. Let your body answer.</p>
+        </div>
+
+        <!-- Welcome Focus 2: Session Path Selector (3 Clean Choices) -->
+        <div class="welcome-paths" role="radiogroup" aria-label="Choose how to begin">
+          <button type="button" class="welcome-path-card is-selected" data-welcome-path="solo-trio" aria-checked="true" role="radio">
+            <span class="path-tag">Recommended</span>
+            <strong>Solo Flow</strong>
+            <span>Element hero with Body Center &amp; Dynamic</span>
+          </button>
+
+          <button type="button" class="welcome-path-card" data-welcome-path="arc" aria-checked="false" role="radio">
+            <span class="path-tag">5 Minutes</span>
+            <strong>Warm-Up Arc</strong>
+            <span>Guided Earth → Water → Fire → Air → Aether</span>
+          </button>
+
+          <button type="button" class="welcome-path-card" data-welcome-path="partner" aria-checked="false" role="radio">
+            <span class="path-tag">2 Elements</span>
+            <strong>Partner Play</strong>
+            <span>Opposing energies &amp; shared Connection cue</span>
+          </button>
+        </div>
+
+        <!-- Welcome Focus 3: Primary Illuminated CTA -->
+        <div class="welcome-cta-group">
+          <button type="button" class="welcome-enter-btn" id="welcomeEnterBtn">
+            <span>Enter the Studio</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+
+          <label class="welcome-audio-check">
+            <input type="checkbox" id="welcomeAmbienceCheck" checked />
+            <span>Start with organic elemental soundscape</span>
+          </label>
+        </div>
       </div>
-    </section>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 3: SESSION COMPLETE CELEBRATION OVERLAY (3 FOCUS ELEMENTS)
+         ===================================================================== -->
+    <div class="complete-overlay" id="completeOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+      <div class="complete-card">
+        <!-- Focus 1: Elemental Seal & Summary -->
+        <div class="complete-seal" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="32" cy="32" r="28"></circle>
+            <polygon points="32,8 56,32 32,56 8,32"></polygon>
+            <circle cx="32" cy="32" r="6" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <span class="complete-eyebrow">Fleur de Dance · Flow Complete</span>
+        <h2 class="complete-title" id="completeTitle">Five-Minute Arc Complete</h2>
+        <p class="complete-summary" id="completeSummary">You moved through Earth, Water, Fire, Air, and Aether.</p>
+
+        <!-- Focus 2: Save / Share Moment -->
+        <div class="complete-share-row">
+          <button type="button" class="complete-secondary-btn" id="completeExportBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Save Prompt Card</span>
+          </button>
+        </div>
+
+        <!-- Focus 3: Clear Next Step -->
+        <div class="complete-actions">
+          <button type="button" class="welcome-enter-btn" id="completeAgainBtn">Dance Again</button>
+          <button type="button" class="complete-ghost-btn" id="completeFusionBtn">Explore Fusion Mode</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="audio.js?v=1.9.0"></script>
-  <script src="app.js?v=1.9.0"></script>
+  <script src="audio.js?v=2.0.0"></script>
+  <script src="app.js?v=2.0.0"></script>
 </body>
 </html>

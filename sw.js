@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elemental-deck-v19';
+const CACHE_NAME = 'elemental-deck-v20';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -57,6 +57,6 @@ self.addEventListener('fetch', (event) => {
         );
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });

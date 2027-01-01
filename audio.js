@@ -72,6 +72,19 @@
       }
     }
 
+    async readyContext() {
+      const ctx = this.ensureContext();
+      if (!ctx) return null;
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+        try {
+          await ctx.resume();
+        } catch {
+          return null;
+        }
+      }
+      return ctx.state === 'running' ? ctx : null;
+    }
+
     setChimeEnabled(enabled) {
       this.chimeEnabled = Boolean(enabled);
     }
@@ -100,9 +113,9 @@
     // ------------------------------------------------------------------------
     // 1. Elemental Sound Signatures (Unique Transition Chime per Element)
     // ------------------------------------------------------------------------
-    playElementChime(elementName = 'Earth', volumeScale = 1) {
+    async playElementChime(elementName = 'Earth', volumeScale = 1) {
       if (!this.chimeEnabled) return;
-      const ctx = this.ensureContext();
+      const ctx = await this.readyContext();
       if (!ctx) return;
       this.lastChimeEndAt = Math.max(this.lastChimeEndAt, Date.now() + 2600);
 
@@ -215,11 +228,46 @@
     }
 
     // ------------------------------------------------------------------------
+    // 1b. Tactile Manual Draw Accent (Silk Card Shift + Soft Elemental Resonance)
+    // ------------------------------------------------------------------------
+    async playDrawAccent(elementName = 'Earth') {
+      if (!this.chimeEnabled) return;
+      const ctx = await this.readyContext();
+      if (!ctx) return;
+      this.createNoiseBuffers(ctx);
+      this.lastChimeEndAt = Math.max(this.lastChimeEndAt, Date.now() + 1800);
+
+      const now = ctx.currentTime;
+
+      // Subtle silk/parchment card brush
+      const brushSrc = ctx.createBufferSource();
+      brushSrc.buffer = this.pinkNoiseBuffer;
+      const brushFilter = ctx.createBiquadFilter();
+      brushFilter.type = 'bandpass';
+      brushFilter.frequency.setValueAtTime(900, now);
+      brushFilter.frequency.exponentialRampToValueAtTime(2200, now + 0.09);
+      brushFilter.Q.value = 1.4;
+
+      const brushGain = ctx.createGain();
+      brushGain.gain.setValueAtTime(0.0001, now);
+      brushGain.gain.linearRampToValueAtTime(0.11, now + 0.025);
+      brushGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+      brushSrc.connect(brushFilter);
+      brushFilter.connect(brushGain);
+      brushGain.connect(ctx.destination);
+      brushSrc.start(now, Math.random() * 2.5, 0.18);
+
+      // Gentle elemental chime resonance
+      this.playElementChime(elementName, 0.42);
+    }
+
+    // ------------------------------------------------------------------------
     // 2. Gentle 3-Second Pre-Transition Warning Tap
     // ------------------------------------------------------------------------
-    playWarningPreCue() {
+    async playWarningPreCue() {
       if (!this.chimeEnabled) return;
-      const ctx = this.ensureContext();
+      const ctx = await this.readyContext();
       if (!ctx) return;
 
       const now = ctx.currentTime;

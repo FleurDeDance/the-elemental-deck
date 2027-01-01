@@ -1,24 +1,24 @@
 /* ==========================================================================
-   The Elemental Deck — Main Application Engine (app.js)
-   All Studio Controls directly on the page (Studio Strip + Saved Combos + Deck Filter)
+   The Elemental Deck — Main Application Engine (v2.0.0 — Mythic Editorial)
+   Fleur de Dance Studio • Strictly <= 3 Focus Elements • Pure 1 & Unified Trio
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'elemental-deck-studio-prefs-v2';
+  const STORAGE_KEY = 'elemental-deck-studio-prefs-v3';
   const SAVED_COMBOS_KEY = 'elemental-deck-saved-combos-v1';
   const AudioEngine = window.ElementalAudio;
 
   // --------------------------------------------------------------------------
-  // 1. Embedded Prompt Database
+  // 1. Prompt Database & Minimalist Iconography
   // --------------------------------------------------------------------------
   const PROMPT_DB = {
     elements: [
       {
         name: 'Earth',
-        color: '#c86d44',
-        cue: 'Heavy • Grounded • Bound',
+        color: '#d47a4e',
+        cue: 'Heavy · Grounded · Bound',
         imagery: [
           'Push into the floor',
           'Sink your weight like warm clay',
@@ -30,15 +30,15 @@
         art: 'assets/earth.jpg',
         sensory: 'Dense, rooted, and weighted, as if your bones are drawn deeply into dark stone and warm clay.',
         examples: [
-          'Sink slowly into a deep plie or weighted floor lunge with steady downward pressure.',
+          'Sink slowly into a deep plié or weighted floor lunge with steady downward pressure.',
           'Drag a foot, hip, or palm through space as though pushing heavy sand.',
           'Partner / Contact: Root into a shared counterbalance or lean steady weight into your partner.'
         ]
       },
       {
         name: 'Water',
-        color: '#2b7a8c',
-        cue: 'Flowing • Continuous • Curved',
+        color: '#3a9db3',
+        cue: 'Flowing · Continuous · Curved',
         imagery: [
           'Melt the joints',
           'Pour weight from rib to wrist',
@@ -57,8 +57,8 @@
       },
       {
         name: 'Fire',
-        color: '#d94e36',
-        cue: 'Sudden • Sharp • Explosive',
+        color: '#e55a3c',
+        cue: 'Sudden · Sharp · Explosive',
         imagery: [
           'Sparks & quick rebounds',
           'Snap outward and recoil fast',
@@ -77,8 +77,8 @@
       },
       {
         name: 'Air',
-        color: '#8db9d1',
-        cue: 'Light • Buoyant • Suspended',
+        color: '#9ac4dc',
+        cue: 'Light · Buoyant · Suspended',
         imagery: [
           'Float & hover',
           'Lift from the sternum like mist',
@@ -97,8 +97,8 @@
       },
       {
         name: 'Aether',
-        color: '#7a68a6',
-        cue: 'Expansive • Still • Perimeter',
+        color: '#9680cc',
+        cue: 'Expansive · Still · Perimeter',
         imagery: [
           'Move the space around you',
           'Carve the outer edge of your reach',
@@ -154,7 +154,7 @@
           'Glide seamlessly through warm water',
           'Keep momentum even and unhurried'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12 C18 9, 46 15, 60 12"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 12 C18 9, 46 15, 60 12"/></svg>`,
         examples: [
           'Keep one steady, even speed from start to finish with zero jerks or pauses.',
           'Extend a reach or turn as if moving continuously through warm water or honey.'
@@ -169,7 +169,7 @@
           'Hit a clean accent and catch it',
           'Sharp isolation with an instant stop'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 L18 18 L24 4 L30 18 L44 18 L50 5 L56 18 L60 18"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 L18 18 L24 4 L30 18 L44 18 L50 5 L56 18 L60 18"/></svg>`,
         examples: [
           'Drop into an instant level change, sharp head turn, or crisp isolation hit.',
           'React as if surprised by a spark, then immediately catch yourself.'
@@ -184,7 +184,7 @@
           'Burst out, then coast into slow stillness',
           'Catch speed early and soften the landing'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4 C14 4, 24 17, 60 19"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 4 C14 4, 24 17, 60 19"/></svg>`,
         examples: [
           'Whip quickly into a turn or lunge and let it melt gradually into a slow finish.',
           'Start every phrase briskly and stretch the final 20% like a long exhale.'
@@ -199,7 +199,7 @@
           'Creep smoothly into a sudden burst',
           'Build speed layer by layer through the spine'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19 C36 18, 48 14, 60 4"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 19 C36 18, 48 14, 60 4"/></svg>`,
         examples: [
           'Begin a spiral or step in whisper-slow motion and build speed into a sharp exit.',
           'Wind up gradually through the ribs or pelvis until momentum snaps free.'
@@ -214,9 +214,9 @@
           'Stretch the moment right before the fall',
           'Lift and linger effortlessly at the top'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19 C16 6, 48 6, 60 19"/><circle cx="32" cy="8.5" r="2.5" fill="currentColor" stroke="none"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 19 C16 6, 48 6, 60 19"/><circle cx="32" cy="8.5" r="2.5" fill="currentColor" stroke="none"/></svg>`,
         examples: [
-          'Rise onto releve or lift a limb and hang weightlessly at the peak before falling.',
+          'Rise onto relevé or lift a limb and hang weightlessly at the peak before falling.',
           'Pause briefly at the top of a swing or counterbalance before gravity catches you.'
         ]
       },
@@ -229,7 +229,7 @@
           'Find an organic groove through the spine',
           'Bounce lightly from floor to sternum'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16 Q11 5 18 16 T32 16 T46 16 T60 16"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 16 Q11 5 18 16 T32 16 T46 16 T60 16"/></svg>`,
         examples: [
           'Keep a soft, buoyant spring through knees, ankles, or ribcage on every beat.',
           'Use rhythmic rebound to carry steps, grooves, and partner weight-sharing.'
@@ -244,7 +244,7 @@
           'Settle completely before your next impulse',
           'Speak with gaze, breath, and quiet tension'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="12" x2="24" y2="12" opacity="0.45"/><circle cx="32" cy="12" r="4" fill="currentColor" stroke="none"/><line x1="40" y1="12" x2="58" y2="12" opacity="0.45"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="6" y1="12" x2="24" y2="12" opacity="0.45"/><circle cx="32" cy="12" r="4" fill="currentColor" stroke="none"/><line x1="40" y1="12" x2="58" y2="12" opacity="0.45"/></svg>`,
         examples: [
           'Freeze an expressive shape mid-phrase while staying alive with breath and gaze.',
           'Let a movement settle completely so the contrast makes your next move electric.'
@@ -259,7 +259,7 @@
           'Unfold a big move in ultra-slow detail',
           'Turn a split-second reach into a journey'
         ],
-        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16 C22 16, 42 8, 60 8"/></svg>`,
+        curveSvg: `<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 16 C22 16, 42 8, 60 8"/></svg>`,
         examples: [
           'Perform an athletic reach, step, or fall at 10% speed so every micro-muscle wakes up.',
           'Feel every millimeter of weight transfer between feet or across a partner contact point.'
@@ -298,33 +298,54 @@
   };
 
   const ELEMENT_SVGS = {
-    Earth: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+    Earth: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round">
       <polygon points="16,22 84,22 50,82"/>
       <line x1="28" y1="62" x2="72" y2="62"/>
     </svg>`,
-    Water: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+    Water: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
       <path d="M12 36 C24 24, 38 24, 50 36 C62 48, 76 48, 88 36"/>
-      <path d="M12 56 C24 44, 38 44, 50 56 C62 68, 76 68, 88 56"/>
-      <path d="M18 76 C30 66, 42 66, 50 74 C58 82, 70 82, 82 74"/>
+      <path d="M12 58 C24 46, 38 46, 50 58 C62 70, 76 70, 88 58"/>
     </svg>`,
-    Fire: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+    Fire: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round">
       <polygon points="50,14 86,80 14,80"/>
-      <polygon points="50,38 69,72 31,72"/>
+      <polygon points="50,40 67,72 33,72"/>
     </svg>`,
-    Air: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+    Air: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round">
       <polygon points="50,18 84,78 16,78"/>
-      <line x1="24" y1="42" x2="76" y2="42"/>
+      <line x1="24" y1="44" x2="76" y2="44"/>
     </svg>`,
-    Aether: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">
+    Aether: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
       <circle cx="50" cy="50" r="36"/>
-      <circle cx="50" cy="50" r="21" stroke-dasharray="6 6"/>
+      <circle cx="50" cy="50" r="20" stroke-dasharray="7 6"/>
       <circle cx="50" cy="50" r="5" fill="currentColor"/>
     </svg>`
   };
 
+  // Minimalist somatic icons for Body Centers
+  const SOMATIC_GLYPH_DEFAULT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" opacity="0.45"/></svg>`;
+  const BODY_CENTER_SVGS = {
+    'Ribs': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16"/><path d="M7 8c2.5-1 7.5-1 10 0"/><path d="M6 12c3-1 9-1 12 0"/><path d="M7.5 16c2.2-.8 6.8-.8 9 0"/></svg>`,
+    'Pelvis': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c0 5 3.5 9 8 9s8-4 8-9"/><line x1="7" y1="9" x2="17" y2="9"/></svg>`,
+    'Sternum': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,4 19,12 12,20 5,12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`,
+    'Shoulders': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15c1.5-4 4.5-6 8-6s6.5 2 8 6"/><circle cx="7" cy="11" r="1.5" fill="currentColor"/><circle cx="17" cy="11" r="1.5" fill="currentColor"/></svg>`,
+    'Wrists': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 14c3-5 11-5 14 0"/><circle cx="12" cy="11" r="2.2"/></svg>`,
+    'Elbows': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="5,7 12,16 19,7"/><circle cx="12" cy="16" r="2" fill="currentColor"/></svg>`,
+    'Crown of Head': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="14" r="5"/><path d="M12 4v3M8.5 5.5l1.5 2M15.5 5.5l-1.5 2"/></svg>`,
+    'Knees': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,4 14,12 9,20"/><circle cx="14" cy="12" r="2" fill="currentColor"/></svg>`,
+    'Ankles / Feet': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v12"/><path d="M6 18h12"/><circle cx="12" cy="14" r="2"/></svg>`,
+    'Shoulder Blades': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 2-2 8z"/><path d="M19 7l-5 2 2 8z"/></svg>`,
+    'Lower Back': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4c-3 4 3 12 0 16"/><circle cx="12" cy="14" r="2" fill="currentColor"/></svg>`,
+    'Full Body': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity="0.55"/></svg>`
+  };
+
   // --------------------------------------------------------------------------
-  // 2. Persistence & State
+  // 2. URL Params & Persistence
   // --------------------------------------------------------------------------
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlViewParam = urlParams.get('view'); // 'pure' | 'trio'
+  const urlSkipWelcome = urlParams.get('skipWelcome') === '1';
+  const urlElementParam = urlParams.get('element');
+
   function loadJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -337,37 +358,16 @@
   const savedPrefs = loadJson(STORAGE_KEY, {});
   const savedCombosInit = loadJson(SAVED_COMBOS_KEY, []);
 
-  const MODE_GUIDE_COPY = {
-    single: {
-      badge: 'SINGLE MODE • WHOLE-BODY',
-      title: 'Embody One Element, One Body Center & One Dynamic',
-      objective:
-        '<strong>🎯 Objective:</strong> Let the <strong>Element</strong> set your texture, initiate movement from the <strong>Body Center</strong>, and ride the <strong>Dynamic</strong> timing. Lock any card you love, or tap <strong>DRAW / SHIFT</strong> (Space) for a fresh spark.'
-    },
-    fusion: {
-      badge: 'FUSION MODE • UPPER / LOWER SPLIT',
-      title: 'Dance Two Opposing Elements Across Upper & Lower Body',
-      objective:
-        '<strong>🎯 Objective:</strong> Hold two contrasting energies at once (e.g., light Air above grounded Earth). Use the lock icons to keep one half steady while shifting the other.'
-    },
-    partner: {
-      badge: 'PARTNER MODE • OPPOSING ENERGIES',
-      title: 'Converse Through Contrasting Elements & Shared Connection',
-      objective:
-        '<strong>🎯 Objective:</strong> Partner A &amp; Partner B embody opposing Elements while honoring the shared <strong>Connection</strong> cue—feel how contrast creates effortless musical conversation.'
-    },
-    arc: {
-      badge: '5-MIN WARM-UP ARC • GUIDED FLOW',
-      title: 'Journey Earth → Water → Fire → Air → Aether (60s Each)',
-      objective:
-        '<strong>🎯 Objective:</strong> Stay in continuous motion for 5 minutes—each Element lasts 60 seconds while your Body Center and Dynamic refresh every 20 seconds automatically.'
-    }
-  };
+  const initialDepth =
+    urlViewParam === 'pure' || urlViewParam === 'trio'
+      ? urlViewParam
+      : (savedPrefs.depth === 'pure' ? 'pure' : 'trio');
 
   const state = {
     mode: 'single', // 'single' | 'fusion' | 'partner'
-    guideVisible: savedPrefs.guideVisible ?? true,
-    moreOptionsOpen: false,
+    depth: initialDepth, // 'trio' default | optional 'pure' in Studio Drawer
+    welcomed: urlSkipWelcome ? true : Boolean(savedPrefs.welcomed),
+    welcomeChoice: 'solo-trio',
     timerEnabled: false,
     timerRunning: false,
     durationMode: '30',
@@ -382,7 +382,7 @@
       evolveMode: savedPrefs.evolveMode ?? false,
       voiceEnabled: savedPrefs.voiceEnabled ?? false,
       warningEnabled: savedPrefs.warningEnabled ?? true,
-      tapStageEnabled: savedPrefs.tapStageEnabled ?? true,
+      tapStageEnabled: savedPrefs.tapStageEnabled ?? false,
       partnerConnectionEnabled: savedPrefs.partnerConnectionEnabled ?? true,
       wildcardScope: savedPrefs.wildcardScope === 'all' ? 'all' : 'solo'
     },
@@ -449,7 +449,9 @@
       warningFired: false
     },
 
-    tapTimestamps: []
+    tapTimestamps: [],
+    activeCanvasSlot: 'A',
+    lastArtUrl: ''
   };
 
   function savePrefs() {
@@ -457,10 +459,11 @@
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          depth: state.depth,
+          welcomed: state.welcomed,
           audioEnabled: state.audioEnabled,
           soundtrackVolume: state.soundtrackVolume,
           bpm: state.bpm,
-          guideVisible: state.guideVisible,
           ...state.prefs,
           excluded: {
             elements: Array.from(state.excluded.elements),
@@ -472,7 +475,7 @@
         })
       );
     } catch {
-      // Ignore storage errors
+      // Safe inside restricted iframes / private browsing
     }
   }
 
@@ -489,58 +492,92 @@
   // --------------------------------------------------------------------------
   const dom = {
     appShell: document.getElementById('appShell'),
-    deckTop: document.getElementById('deckTop'),
     stage: document.getElementById('stage'),
 
+    // Living Canvas
+    canvasSingle: document.getElementById('canvasSingle'),
+    canvasArtA: document.getElementById('canvasArtA'),
+    canvasArtB: document.getElementById('canvasArtB'),
+    canvasSplit: document.getElementById('canvasSplit'),
+    canvasSplitUpper: document.getElementById('canvasSplitUpper'),
+    canvasSplitLower: document.getElementById('canvasSplitLower'),
+    particleCanvas: document.getElementById('particleCanvas'),
+
+    // Top Rail & Popovers
+    brandHomeBtn: document.getElementById('brandHomeBtn'),
+    modeMenuBtn: document.getElementById('modeMenuBtn'),
+    modePillLabel: document.getElementById('modePillLabel'),
+    modePopover: document.getElementById('modePopover'),
     modeSingleBtn: document.getElementById('modeSingleBtn'),
+    modeArcBtn: document.getElementById('modeArcBtn'),
     modeFusionBtn: document.getElementById('modeFusionBtn'),
     modePartnerBtn: document.getElementById('modePartnerBtn'),
+    depthBtns: Array.from(document.querySelectorAll('[data-depth-select]')),
+
+    timerPopoverBtn: document.getElementById('timerPopoverBtn'),
+    railTimerReadout: document.getElementById('railTimerReadout'),
+    timerPopover: document.getElementById('timerPopover'),
     timerToggleBtn: document.getElementById('timerToggleBtn'),
     timerStateText: document.getElementById('timerStateText'),
-    wildcardToggleBtn: document.getElementById('wildcardToggleBtn'),
-    wildcardStateText: document.getElementById('wildcardStateText'),
-    resetBtn: document.getElementById('resetBtn'),
-    mirrorToggleBtn: document.getElementById('mirrorToggleBtn'),
+    durationBtns: Array.from(document.querySelectorAll('.dur-btn')),
+    tapBpmRow: document.getElementById('tapBpmRow'),
+    tapBpmBtn: document.getElementById('tapBpmBtn'),
+    bpmValueLabel: document.getElementById('bpmValueLabel'),
+    timerControlsRow: document.getElementById('timerControlsRow'),
+    timerRingFill: document.getElementById('timerRingFill'),
+    timerCountdown: document.getElementById('timerCountdown'),
+    playPauseBtn: document.getElementById('playPauseBtn'),
+    playPauseLabel: document.getElementById('playPauseLabel'),
+    stageTimerTrack: document.getElementById('stageTimerTrack'),
+    timerProgressBar: document.getElementById('timerProgressBar'),
 
-    // Direct On-Page Studio Strip Controls
+    arcStatusPill: document.getElementById('arcStatusPill'),
+    arcDots: document.getElementById('arcDots'),
+    arcStepLabel: document.getElementById('arcStepLabel'),
+    arcStopBtn: document.getElementById('arcStopBtn'),
+
+    audioPopoverBtn: document.getElementById('audioPopoverBtn'),
+    audioActiveDot: document.getElementById('audioActiveDot'),
+    audioPopover: document.getElementById('audioPopover'),
     soundtrackToggleBtn: document.getElementById('soundtrackToggleBtn'),
+    soundtrackStateText: document.getElementById('soundtrackStateText'),
+    soundtrackVolRow: document.getElementById('soundtrackVolRow'),
     soundtrackVolumeSlider: document.getElementById('soundtrackVolumeSlider'),
     soundtrackVolumeValue: document.getElementById('soundtrackVolumeValue'),
-    evolveToggleBtn: document.getElementById('evolveToggleBtn'),
+    audioToggleBtn: document.getElementById('audioToggleBtn'),
+    audioStateLabel: document.getElementById('audioStateLabel'),
     voiceToggleBtn: document.getElementById('voiceToggleBtn'),
-    warningToggleBtn: document.getElementById('warningToggleBtn'),
-    tapStageToggleBtn: document.getElementById('tapStageToggleBtn'),
+    voiceStateText: document.getElementById('voiceStateText'),
+
+    // Studio Drawer
+    studioDrawerBtn: document.getElementById('studioDrawerBtn'),
+    drawerCountBadge: document.getElementById('drawerCountBadge'),
+    studioDrawerBackdrop: document.getElementById('studioDrawerBackdrop'),
+    studioDrawer: document.getElementById('studioDrawer'),
+    closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+    drawerTabs: Array.from(document.querySelectorAll('[data-drawer-tab]')),
+    drawerPanels: Array.from(document.querySelectorAll('[data-tab-panel]')),
+
+    wildcardToggleBtn: document.getElementById('wildcardToggleBtn'),
+    wildcardStateText: document.getElementById('wildcardStateText'),
+    evolveToggleBtn: document.getElementById('evolveToggleBtn'),
+    evolveStateText: document.getElementById('evolveStateText'),
     connectionLensToggleBtn: document.getElementById('connectionLensToggleBtn'),
+    connectionStateText: document.getElementById('connectionStateText'),
     wildcardScopeBtn: document.getElementById('wildcardScopeBtn'),
     wildcardScopeLabel: document.getElementById('wildcardScopeLabel'),
-    startArcBtn: document.getElementById('startArcBtn'),
-    jumpSavedBtn: document.getElementById('jumpSavedBtn'),
-    jumpFilterBtn: document.getElementById('jumpFilterBtn'),
-    jumpExamplesBtn: document.getElementById('jumpExamplesBtn'),
-    jumpGuideBtn: document.getElementById('jumpGuideBtn'),
-    guideToggleBtn: document.getElementById('guideToggleBtn'),
-    modeGuideCard: document.getElementById('modeGuideCard'),
-    modeGuideBadge: document.getElementById('modeGuideBadge'),
-    modeGuideTitle: document.getElementById('modeGuideTitle'),
-    modeGuideObjective: document.getElementById('modeGuideObjective'),
-    guideExamplesBtn: document.getElementById('guideExamplesBtn'),
-    guideHideBtn: document.getElementById('guideHideBtn'),
-    moreOptionsBtn: document.getElementById('moreOptionsBtn'),
-    moreOptionsBadge: document.getElementById('moreOptionsBadge'),
-    moreOptionsArrow: document.getElementById('moreOptionsArrow'),
-    studioOptionsDrawer: document.getElementById('studioOptionsDrawer'),
-    stripVolWrap: document.getElementById('stripVolWrap'),
+    warningToggleBtn: document.getElementById('warningToggleBtn'),
+    warningStateText: document.getElementById('warningStateText'),
+    tapStageToggleBtn: document.getElementById('tapStageToggleBtn'),
+    tapStageStateText: document.getElementById('tapStageStateText'),
+    mirrorToggleBtn: document.getElementById('mirrorToggleBtn'),
+    exportCardBtn: document.getElementById('exportCardBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+
     savedCountBadge: document.getElementById('savedCountBadge'),
     excludedCountBadge: document.getElementById('excludedCountBadge'),
-
-    // Below-the-fold On-Page Customization & Guide Panels
-    movementGuideSection: document.getElementById('movementGuideSection'),
     elementsGallery: document.getElementById('elementsGallery'),
     dynamicsGallery: document.getElementById('dynamicsGallery'),
-    guideSection: document.getElementById('guideSection'),
-    savedSection: document.getElementById('savedSection'),
-    filterSection: document.getElementById('filterSection'),
-    backToStageBtn: document.getElementById('backToStageBtn'),
     savedCombosList: document.getElementById('savedCombosList'),
     filterSections: document.getElementById('filterSections'),
     filterNoFloorBtn: document.getElementById('filterNoFloorBtn'),
@@ -554,72 +591,198 @@
     mirrorTimerState: document.getElementById('mirrorTimerState'),
     exitMirrorBtn: document.getElementById('exitMirrorBtn'),
 
-    // Timer Bar
-    timerBar: document.getElementById('timerBar'),
-    durationBtns: Array.from(document.querySelectorAll('.dur-btn')),
-    tapBpmBtn: document.getElementById('tapBpmBtn'),
-    bpmValueLabel: document.getElementById('bpmValueLabel'),
-    arcStatusPill: document.getElementById('arcStatusPill'),
-    arcDots: document.getElementById('arcDots'),
-    arcStepLabel: document.getElementById('arcStepLabel'),
-    timerRingFill: document.getElementById('timerRingFill'),
-    timerCountdown: document.getElementById('timerCountdown'),
-    timerProgressBar: document.getElementById('timerProgressBar'),
-    audioToggleBtn: document.getElementById('audioToggleBtn'),
-    audioStateLabel: document.getElementById('audioStateLabel'),
-    playPauseBtn: document.getElementById('playPauseBtn'),
-    playPauseLabel: document.getElementById('playPauseLabel'),
-
-    // Cards
+    // Stage Cards & Hero
+    singleHero: document.getElementById('singleHero'),
     singleElementSlot: document.getElementById('singleElementSlot'),
-    singleWatermark: document.getElementById('singleWatermark'),
+    singleCrest: document.getElementById('singleCrest'),
+    singleFeelBtn: document.getElementById('singleFeelBtn'),
     singleElementName: document.getElementById('singleElementName'),
     singleElementCue: document.getElementById('singleElementCue'),
     singleElementImagery: document.getElementById('singleElementImagery'),
+    pureToTrioBtn: document.getElementById('pureToTrioBtn'),
+
+    bodyCenterCard: document.getElementById('bodyCenterCard'),
+    bodyCenterGlyph: document.getElementById('bodyCenterGlyph'),
+    bodyCenterValue: document.getElementById('bodyCenterValue'),
+    bodyCenterCue: document.getElementById('bodyCenterCue'),
+
+    dynamicCard: document.getElementById('dynamicCard'),
+    dynamicFeelBtn: document.getElementById('dynamicFeelBtn'),
+    dynamicValue: document.getElementById('dynamicValue'),
+    dynamicCurveLive: document.getElementById('dynamicCurveLive'),
+    dynamicCue: document.getElementById('dynamicCue'),
 
     fusionSplit: document.getElementById('fusionSplit'),
     upperElementSlot: document.getElementById('upperElementSlot'),
+    upperCrest: document.getElementById('upperCrest'),
     upperSlotKicker: document.getElementById('upperSlotKicker'),
     upperLockBtn: document.getElementById('upperLockBtn'),
-    upperWatermark: document.getElementById('upperWatermark'),
     upperElementName: document.getElementById('upperElementName'),
     upperElementCue: document.getElementById('upperElementCue'),
     upperElementImagery: document.getElementById('upperElementImagery'),
 
     lowerElementSlot: document.getElementById('lowerElementSlot'),
+    lowerCrest: document.getElementById('lowerCrest'),
     lowerSlotKicker: document.getElementById('lowerSlotKicker'),
     lowerLockBtn: document.getElementById('lowerLockBtn'),
-    lowerWatermark: document.getElementById('lowerWatermark'),
     lowerElementName: document.getElementById('lowerElementName'),
     lowerElementCue: document.getElementById('lowerElementCue'),
     lowerElementImagery: document.getElementById('lowerElementImagery'),
 
     connectionBridge: document.getElementById('connectionBridge'),
     connectionValue: document.getElementById('connectionValue'),
-
-    bodyCenterCard: document.getElementById('bodyCenterCard'),
-    bodyCenterValue: document.getElementById('bodyCenterValue'),
-    bodyCenterCue: document.getElementById('bodyCenterCue'),
-
-    dynamicCard: document.getElementById('dynamicCard'),
-    dynamicValue: document.getElementById('dynamicValue'),
-    dynamicCue: document.getElementById('dynamicCue'),
+    dualBodyValue: document.getElementById('dualBodyValue'),
+    dualDynValue: document.getElementById('dualDynValue'),
+    dualDynCurve: document.getElementById('dualDynCurve'),
 
     wildcardCard: document.getElementById('wildcardCard'),
     wildcardValue: document.getElementById('wildcardValue'),
 
     lockBtns: Array.from(document.querySelectorAll('.lock-btn')),
+
+    // Action Dock
     undoBtn: document.getElementById('undoBtn'),
     drawBtn: document.getElementById('drawBtn'),
     drawBtnLabel: document.getElementById('drawBtnLabel'),
     evolveBadge: document.getElementById('evolveBadge'),
-    saveComboBtn: document.getElementById('saveComboBtn')
+    saveComboBtn: document.getElementById('saveComboBtn'),
+
+    // Feel-It Peek Modal
+    feelPeekBackdrop: document.getElementById('feelPeekBackdrop'),
+    feelPeekEyebrow: document.getElementById('feelPeekEyebrow'),
+    feelPeekTitle: document.getElementById('feelPeekTitle'),
+    feelPeekSensory: document.getElementById('feelPeekSensory'),
+    feelPeekExamples: document.getElementById('feelPeekExamples'),
+    feelPeekCloseBtn: document.getElementById('feelPeekCloseBtn'),
+    feelOpenAtlasBtn: document.getElementById('feelOpenAtlasBtn'),
+
+    // Welcome & Complete Overlays
+    welcomeOverlay: document.getElementById('welcomeOverlay'),
+    welcomePathCards: Array.from(document.querySelectorAll('[data-welcome-path]')),
+    welcomeEnterBtn: document.getElementById('welcomeEnterBtn'),
+    welcomeAmbienceCheck: document.getElementById('welcomeAmbienceCheck'),
+
+    completeOverlay: document.getElementById('completeOverlay'),
+    completeTitle: document.getElementById('completeTitle'),
+    completeSummary: document.getElementById('completeSummary'),
+    completeExportBtn: document.getElementById('completeExportBtn'),
+    completeAgainBtn: document.getElementById('completeAgainBtn'),
+    completeFusionBtn: document.getElementById('completeFusionBtn')
   };
 
   const RING_CIRCUMFERENCE = 2 * Math.PI * 16;
 
   // --------------------------------------------------------------------------
-  // 4. Shuffle & Deal Deck Bags
+  // 4. Atmospheric Particle Canvas (Subtle Element Motes)
+  // --------------------------------------------------------------------------
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const particles = {
+    ctx: null,
+    rafId: null,
+    items: [],
+    width: 0,
+    height: 0,
+    running: false
+  };
+
+  function initParticles() {
+    if (prefersReducedMotion || !dom.particleCanvas) return;
+    particles.ctx = dom.particleCanvas.getContext('2d');
+    if (!particles.ctx) return;
+    resizeParticles();
+    particles.items = Array.from({ length: 24 }, () => spawnParticle(true));
+    startParticles();
+  }
+
+  function resizeParticles() {
+    if (!dom.particleCanvas || !particles.ctx) return;
+    const rect = dom.appShell.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    particles.width = Math.max(300, rect.width);
+    particles.height = Math.max(300, rect.height);
+    dom.particleCanvas.width = Math.round(particles.width * dpr);
+    dom.particleCanvas.height = Math.round(particles.height * dpr);
+    particles.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnParticle(randomY = false) {
+    return {
+      x: Math.random() * particles.width,
+      y: randomY ? Math.random() * particles.height : particles.height + 10,
+      r: 0.9 + Math.random() * 2.1,
+      alpha: 0.12 + Math.random() * 0.34,
+      speed: 0.16 + Math.random() * 0.42,
+      drift: (Math.random() - 0.5) * 0.35,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+
+  function stepParticles() {
+    if (!particles.running || !particles.ctx) return;
+    const ctx = particles.ctx;
+    ctx.clearRect(0, 0, particles.width, particles.height);
+
+    const [elName] = getActiveElementNames();
+    const elObj = PROMPT_DB.elements.find((e) => e.name === elName) || PROMPT_DB.elements[0];
+    const rgb = hexToRgbString(elObj.color);
+
+    for (let i = 0; i < particles.items.length; i++) {
+      const p = particles.items[i];
+      p.phase += 0.015;
+
+      if (elName === 'Fire') {
+        p.y -= p.speed * 1.45;
+        p.x += Math.sin(p.phase * 1.4) * 0.45;
+      } else if (elName === 'Earth') {
+        p.y += p.speed * 0.32;
+        p.x += p.drift * 0.4;
+      } else if (elName === 'Water') {
+        p.x += p.speed * 0.65;
+        p.y += Math.sin(p.phase) * 0.35;
+      } else if (elName === 'Air') {
+        p.x += p.speed * 0.95;
+        p.y -= p.speed * 0.42;
+      } else {
+        // Aether gentle celestial float
+        p.y -= Math.cos(p.phase) * 0.22;
+        p.x += Math.sin(p.phase * 0.7) * 0.22;
+      }
+
+      if (p.y < -12) p.y = particles.height + 10;
+      if (p.y > particles.height + 12) p.y = -10;
+      if (p.x < -12) p.x = particles.width + 10;
+      if (p.x > particles.width + 12) p.x = -10;
+
+      const pulse = p.alpha * (0.72 + 0.28 * Math.sin(p.phase));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${rgb}, ${pulse.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    particles.rafId = requestAnimationFrame(stepParticles);
+  }
+
+  function startParticles() {
+    if (prefersReducedMotion || !particles.ctx || particles.running) return;
+    particles.running = true;
+    particles.rafId = requestAnimationFrame(stepParticles);
+  }
+
+  function stopParticles() {
+    particles.running = false;
+    if (particles.rafId !== null) {
+      cancelAnimationFrame(particles.rafId);
+      particles.rafId = null;
+    }
+  }
+
+  window.addEventListener('resize', resizeParticles);
+
+  // --------------------------------------------------------------------------
+  // 5. Shuffle & Deal Deck Bags
   // --------------------------------------------------------------------------
   function hexToRgbString(hex) {
     const clean = hex.replace('#', '');
@@ -640,12 +803,6 @@
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
-  }
-
-  function scrollToSection(el) {
-    if (!el) return;
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY);
-    window.scrollTo({ top, behavior: 'smooth' });
   }
 
   function getEligibleIndices(category, { preferPartnerOnly = false } = {}) {
@@ -671,14 +828,11 @@
         }
       });
 
-      // If partner-only wildcards are all muted, fall back to active solo wildcards first
       if (indices.length === 0 && preferPartnerOnly) {
         PROMPT_DB.wildcards.forEach((wc, idx) => {
           if (!excludedSet.has(wc.text) && wc.scope === 'solo') indices.push(idx);
         });
       }
-
-      // Final fallback respects Solo vs Partner scope (never leaks partner wildcards into Solo)
       if (indices.length === 0) {
         PROMPT_DB.wildcards.forEach((wc, idx) => {
           if (includePartner || wc.scope === 'solo') indices.push(idx);
@@ -713,9 +867,7 @@
       bag = shuffleArray(pool);
       if (bag.length > 1 && avoidSet.has(bag[0])) {
         const swapPos = bag.findIndex((idx) => !avoidSet.has(idx));
-        if (swapPos > 0) {
-          [bag[0], bag[swapPos]] = [bag[swapPos], bag[0]];
-        }
+        if (swapPos > 0) [bag[0], bag[swapPos]] = [bag[swapPos], bag[0]];
       }
       pickPos = bag.findIndex((idx) => !avoidSet.has(idx));
       if (pickPos === -1) pickPos = 0;
@@ -748,13 +900,11 @@
   }
 
   function nextElementCueIdx(elIndex, avoidIdx = null) {
-    const el = PROMPT_DB.elements[elIndex];
-    return dealCueIndex(`el:${elIndex}`, el.imagery.length, avoidIdx);
+    return dealCueIndex(`el:${elIndex}`, PROMPT_DB.elements[elIndex].imagery.length, avoidIdx);
   }
 
   function nextDynamicCueIdx(dynIndex, avoidIdx = null) {
-    const dyn = PROMPT_DB.dynamics[dynIndex];
-    return dealCueIndex(`dyn:${dynIndex}`, dyn.cues.length, avoidIdx);
+    return dealCueIndex(`dyn:${dynIndex}`, PROMPT_DB.dynamics[dynIndex].cues.length, avoidIdx);
   }
 
   function clearAllBags() {
@@ -768,7 +918,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. Web Speech API — Voice Callouts
+  // 6. Web Speech API — Voice Callouts
   // --------------------------------------------------------------------------
   const speechSupported =
     typeof window !== 'undefined' &&
@@ -817,7 +967,7 @@
         const doSpeak = () => {
           if (!force && !state.prefs.voiceEnabled) return;
           const utterance = new SpeechSynthesisUtterance(text);
-          utterance.rate = 0.96;
+          utterance.rate = 0.95;
           utterance.pitch = 1.0;
           utterance.volume = 0.95;
           window.speechSynthesis.speak(utterance);
@@ -862,12 +1012,13 @@
       parts.push(`Connection: ${PROMPT_DB.connections[state.current.connection].replace(' / ', ' or ')}`);
     }
 
-    if (mutated.has('bodyCenter')) {
-      parts.push(PROMPT_DB.bodyCenters[state.current.bodyCenter].replace(' / ', ' and '));
-    }
-
-    if (mutated.has('dynamic')) {
-      parts.push(PROMPT_DB.dynamics[state.current.dynamic].name.replace(' / ', ' and '));
+    if (state.depth === 'trio') {
+      if (mutated.has('bodyCenter')) {
+        parts.push(PROMPT_DB.bodyCenters[state.current.bodyCenter].replace(' / ', ' and '));
+      }
+      if (mutated.has('dynamic')) {
+        parts.push(PROMPT_DB.dynamics[state.current.dynamic].name.replace(' / ', ' and '));
+      }
     }
 
     if (state.wildcardEnabled && mutated.has('wildcard')) {
@@ -886,7 +1037,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. Screen Wake Lock
+  // 7. Screen Wake Lock & Tab Visibility
   // --------------------------------------------------------------------------
   let wakeLockSentinel = null;
   let wakeLockBlocked = false;
@@ -919,11 +1070,14 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       syncWakeLock();
+      startParticles();
+    } else {
+      stopParticles();
     }
   });
 
   // --------------------------------------------------------------------------
-  // 7. Rendering Helpers
+  // 8. Living Canvas & Stage Rendering
   // --------------------------------------------------------------------------
   function isConnectionVisible() {
     return state.mode === 'partner' && state.prefs.partnerConnectionEnabled;
@@ -945,24 +1099,30 @@
     AudioEngine.setActiveElements(primary, secondary);
   }
 
-  function applySlotElement(slotEl, watermarkEl, nameEl, cueEl, imageryEl, elementIndex, imageryCueIdx = 0) {
-    const el = PROMPT_DB.elements[elementIndex];
-    const rgb = hexToRgbString(el.color);
+  function updateCanvasBackdrop() {
+    if (state.mode === 'single') {
+      dom.canvasSingle.hidden = false;
+      dom.canvasSplit.hidden = true;
 
-    slotEl.style.setProperty('--slot-color', el.color);
-    slotEl.style.setProperty('--slot-rgb', rgb);
-    if (el.art) {
-      slotEl.style.setProperty('--slot-art', `url('${el.art}')`);
-      slotEl.classList.add('has-art');
+      const el = PROMPT_DB.elements[state.current.element];
+      const nextUrl = el.art;
+      if (nextUrl !== state.lastArtUrl) {
+        state.lastArtUrl = nextUrl;
+        const incoming = state.activeCanvasSlot === 'A' ? dom.canvasArtB : dom.canvasArtA;
+        const outgoing = state.activeCanvasSlot === 'A' ? dom.canvasArtA : dom.canvasArtB;
+        incoming.style.backgroundImage = `url('${nextUrl}')`;
+        incoming.classList.add('is-visible');
+        outgoing.classList.remove('is-visible');
+        state.activeCanvasSlot = state.activeCanvasSlot === 'A' ? 'B' : 'A';
+      }
     } else {
-      slotEl.style.removeProperty('--slot-art');
-      slotEl.classList.remove('has-art');
+      dom.canvasSingle.hidden = true;
+      dom.canvasSplit.hidden = false;
+      const upperEl = PROMPT_DB.elements[state.current.elementUpper];
+      const lowerEl = PROMPT_DB.elements[state.current.elementLower];
+      dom.canvasSplitUpper.style.backgroundImage = `url('${upperEl.art}')`;
+      dom.canvasSplitLower.style.backgroundImage = `url('${lowerEl.art}')`;
     }
-
-    nameEl.textContent = el.name;
-    cueEl.textContent = el.cue;
-    imageryEl.textContent = el.imagery[imageryCueIdx % el.imagery.length];
-    watermarkEl.innerHTML = ELEMENT_SVGS[el.name] || '';
   }
 
   function updateGlobalThemeColors() {
@@ -970,7 +1130,6 @@
       state.mode === 'single'
         ? PROMPT_DB.elements[state.current.element]
         : PROMPT_DB.elements[state.current.elementUpper];
-
     const secondaryEl =
       state.mode === 'single'
         ? PROMPT_DB.elements[state.current.element]
@@ -997,61 +1156,67 @@
     element.classList.add('is-nudged');
   }
 
+  function applyDualSlot(slotEl, crestEl, nameEl, cueEl, imageryEl, elIndex, cueIdx) {
+    const el = PROMPT_DB.elements[elIndex];
+    slotEl.style.setProperty('--slot-color', el.color);
+    slotEl.style.setProperty('--slot-rgb', hexToRgbString(el.color));
+    crestEl.innerHTML = ELEMENT_SVGS[el.name] || '';
+    nameEl.textContent = el.name;
+    cueEl.textContent = el.cue;
+    imageryEl.textContent = el.imagery[cueIdx % el.imagery.length];
+  }
+
   function renderCards(mutatedKeys = []) {
     const mutated = new Set(mutatedKeys);
 
     if (state.mode === 'single') {
-      dom.singleElementSlot.hidden = false;
+      dom.singleHero.hidden = false;
       dom.fusionSplit.hidden = true;
-      dom.connectionBridge.hidden = true;
 
-      applySlotElement(
-        dom.singleElementSlot,
-        dom.singleWatermark,
-        dom.singleElementName,
-        dom.singleElementCue,
-        dom.singleElementImagery,
-        state.current.element,
-        state.current.elementCueIdx
-      );
+      const el = PROMPT_DB.elements[state.current.element];
+      dom.singleElementSlot.style.setProperty('--slot-color', el.color);
+      dom.singleElementSlot.style.setProperty('--slot-rgb', hexToRgbString(el.color));
+      dom.singleCrest.innerHTML = ELEMENT_SVGS[el.name] || '';
+      dom.singleElementName.textContent = el.name;
+      dom.singleElementCue.textContent = el.cue;
+      dom.singleElementImagery.textContent = el.imagery[state.current.elementCueIdx % el.imagery.length];
+
       if (mutated.has('element')) {
         triggerMutationPulse(dom.singleElementSlot);
       }
     } else {
+      dom.singleHero.hidden = true;
+      dom.fusionSplit.hidden = false;
+      dom.connectionBridge.hidden = !isConnectionVisible();
+
       const isPartner = state.mode === 'partner';
       const firstKicker = isPartner ? 'Partner A' : 'Upper Body';
       const secondKicker = isPartner ? 'Partner B' : 'Lower Body';
 
-      dom.singleElementSlot.hidden = true;
-      dom.fusionSplit.hidden = false;
-      dom.connectionBridge.hidden = !isConnectionVisible();
-
       dom.upperSlotKicker.textContent = firstKicker;
       dom.upperLockBtn.setAttribute('aria-label', `Lock ${firstKicker} Element`);
-      dom.upperLockBtn.setAttribute('title', `Lock / Unlock ${firstKicker} Element`);
-
       dom.lowerSlotKicker.textContent = secondKicker;
       dom.lowerLockBtn.setAttribute('aria-label', `Lock ${secondKicker} Element`);
-      dom.lowerLockBtn.setAttribute('title', `Lock / Unlock ${secondKicker} Element`);
 
-      applySlotElement(
+      applyDualSlot(
         dom.upperElementSlot,
-        dom.upperWatermark,
+        dom.upperCrest,
         dom.upperElementName,
         dom.upperElementCue,
         dom.upperElementImagery,
         state.current.elementUpper,
         state.current.elementUpperCueIdx
       );
-      applySlotElement(
+      applyDualSlot(
         dom.lowerElementSlot,
-        dom.lowerWatermark,
+        dom.lowerCrest,
         dom.lowerElementName,
         dom.lowerElementCue,
         dom.lowerElementImagery,
         state.current.elementLower,
         state.current.elementLowerCueIdx
       );
+
       if (mutated.has('elementUpper')) triggerMutationPulse(dom.upperElementSlot);
       if (mutated.has('elementLower')) triggerMutationPulse(dom.lowerElementSlot);
 
@@ -1061,20 +1226,23 @@
       }
     }
 
+    // Body Center & Dynamic (Single Tray + Dual Mirror Chips)
     const activeCenter = PROMPT_DB.bodyCenters[state.current.bodyCenter];
     dom.bodyCenterValue.textContent = activeCenter;
-    if (dom.bodyCenterCue) {
-      dom.bodyCenterCue.textContent = PROMPT_DB.bodyCenterCues[activeCenter] || '';
-    }
+    dom.bodyCenterCue.textContent = PROMPT_DB.bodyCenterCues[activeCenter] || '';
+    dom.bodyCenterGlyph.innerHTML = BODY_CENTER_SVGS[activeCenter] || SOMATIC_GLYPH_DEFAULT;
+    dom.dualBodyValue.textContent = activeCenter;
     if (mutated.has('bodyCenter')) triggerMutationPulse(dom.bodyCenterCard);
 
     const activeDyn = PROMPT_DB.dynamics[state.current.dynamic];
     dom.dynamicValue.textContent = activeDyn.name;
-    if (dom.dynamicCue) {
-      dom.dynamicCue.textContent = activeDyn.cues[state.current.dynamicCueIdx % activeDyn.cues.length];
-    }
+    dom.dynamicCue.textContent = activeDyn.cues[state.current.dynamicCueIdx % activeDyn.cues.length];
+    dom.dynamicCurveLive.innerHTML = activeDyn.curveSvg;
+    dom.dualDynValue.textContent = activeDyn.name;
+    dom.dualDynCurve.innerHTML = activeDyn.curveSvg;
     if (mutated.has('dynamic')) triggerMutationPulse(dom.dynamicCard);
 
+    // Wildcard Ribbon
     dom.wildcardCard.hidden = !state.wildcardEnabled;
     dom.wildcardValue.textContent = PROMPT_DB.wildcards[state.current.wildcard].text;
     if (state.wildcardEnabled && mutated.has('wildcard')) {
@@ -1082,6 +1250,7 @@
     }
 
     updateGlobalThemeColors();
+    updateCanvasBackdrop();
     syncAudioActiveElements();
     renderLockStates();
     renderHistoryAndStarUI();
@@ -1103,14 +1272,93 @@
       const locked = Boolean(state.locks[key]);
       btn.setAttribute('aria-pressed', String(locked));
       const container = slotMap[key];
-      if (container) {
-        container.classList.toggle('is-locked', locked);
-      }
+      if (container) container.classList.toggle('is-locked', locked);
     });
   }
 
   // --------------------------------------------------------------------------
-  // 8. Undo History & Saved Favorite Combos
+  // 9. Popovers, Slide-Over Drawer & Contextual Feel-It Peek
+  // --------------------------------------------------------------------------
+  function closeAllPopovers() {
+    [
+      { btn: dom.modeMenuBtn, pop: dom.modePopover },
+      { btn: dom.timerPopoverBtn, pop: dom.timerPopover },
+      { btn: dom.audioPopoverBtn, pop: dom.audioPopover }
+    ].forEach(({ btn, pop }) => {
+      if (pop) pop.hidden = true;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function togglePopover(btn, pop) {
+    const wasHidden = pop.hidden;
+    closeAllPopovers();
+    if (wasHidden) {
+      pop.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  function openStudioDrawer(tabName = 'controls') {
+    closeAllPopovers();
+    closeFeelPeek();
+    dom.studioDrawerBackdrop.hidden = false;
+    dom.studioDrawer.hidden = false;
+    dom.studioDrawerBtn.setAttribute('aria-expanded', 'true');
+    switchDrawerTab(tabName);
+  }
+
+  function closeStudioDrawer() {
+    dom.studioDrawerBackdrop.hidden = true;
+    dom.studioDrawer.hidden = true;
+    dom.studioDrawerBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function switchDrawerTab(tabName) {
+    dom.drawerTabs.forEach((tab) => {
+      const active = tab.dataset.drawerTab === tabName;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    dom.drawerPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.tabPanel !== tabName;
+    });
+  }
+
+  function openFeelPeek(kind) {
+    closeAllPopovers();
+    if (kind === 'element') {
+      const el = PROMPT_DB.elements[state.current.element];
+      dom.feelPeekEyebrow.textContent = `Embodying ${el.name}`;
+      dom.feelPeekTitle.textContent = el.name;
+      dom.feelPeekSensory.textContent = el.sensory;
+      dom.feelPeekExamples.innerHTML = '';
+      el.examples.forEach((ex) => {
+        const li = document.createElement('li');
+        li.textContent = ex;
+        dom.feelPeekExamples.appendChild(li);
+      });
+    } else if (kind === 'dynamic') {
+      const dyn = PROMPT_DB.dynamics[state.current.dynamic];
+      dom.feelPeekEyebrow.textContent = 'Dynamic · Time Quality';
+      dom.feelPeekTitle.textContent = dyn.name;
+      dom.feelPeekSensory.textContent = dyn.cues[state.current.dynamicCueIdx % dyn.cues.length];
+      dom.feelPeekExamples.innerHTML = '';
+      dyn.examples.forEach((ex) => {
+        const li = document.createElement('li');
+        li.textContent = ex;
+        dom.feelPeekExamples.appendChild(li);
+      });
+    }
+    dom.feelPeekBackdrop.hidden = false;
+  }
+
+  function closeFeelPeek() {
+    dom.feelPeekBackdrop.hidden = true;
+  }
+
+  // --------------------------------------------------------------------------
+  // 10. Undo History & Saved Combos
   // --------------------------------------------------------------------------
   function getCurrentComboSignature() {
     const elPart =
@@ -1119,18 +1367,18 @@
         : `${state.mode === 'partner' ? 'P' : 'F'}:${state.current.elementUpper}-${state.current.elementLower}`;
     const connPart = isConnectionVisible() ? `|C:${state.current.connection}` : '';
     const wcPart = state.wildcardEnabled ? `|W:${state.current.wildcard}` : '';
-    return `${elPart}|B:${state.current.bodyCenter}|D:${state.current.dynamic}${connPart}${wcPart}`;
+    const trioPart = state.depth === 'trio' ? `|B:${state.current.bodyCenter}|D:${state.current.dynamic}` : '|PURE';
+    return `${elPart}${trioPart}${connPart}${wcPart}`;
   }
 
   function pushHistorySnapshot() {
     state.history.push({
       mode: state.mode,
+      depth: state.depth,
       wildcardEnabled: state.wildcardEnabled,
       current: { ...state.current }
     });
-    if (state.history.length > 15) {
-      state.history.shift();
-    }
+    if (state.history.length > 15) state.history.shift();
   }
 
   function undoDraw() {
@@ -1146,14 +1394,17 @@
       }
       state.mode = prev.mode;
       dom.appShell.dataset.mode = prev.mode;
-      syncModeButtonsUI();
+    }
+    if (prev.depth && prev.depth !== state.depth) {
+      state.depth = prev.depth;
+      dom.appShell.dataset.depth = prev.depth;
     }
     if (prev.wildcardEnabled !== state.wildcardEnabled) {
       state.wildcardEnabled = prev.wildcardEnabled;
       dom.appShell.dataset.wildcard = state.wildcardEnabled ? 'on' : 'off';
-      dom.wildcardToggleBtn.setAttribute('aria-pressed', String(state.wildcardEnabled));
-      dom.wildcardStateText.textContent = state.wildcardEnabled ? 'On' : 'Off';
     }
+
+    syncAllControlsUI();
 
     const keys =
       state.mode === 'single'
@@ -1163,9 +1414,7 @@
     if (state.wildcardEnabled) keys.push('wildcard');
 
     renderCards(keys);
-    if (state.timerEnabled && !state.arc.active) {
-      resetTimerInterval();
-    }
+    if (state.timerEnabled && !state.arc.active) resetTimerInterval();
   }
 
   function toggleSaveCurrentCombo() {
@@ -1180,29 +1429,29 @@
           ? PROMPT_DB.elements[state.current.element].name
           : `${PROMPT_DB.elements[state.current.elementUpper].name} × ${PROMPT_DB.elements[state.current.elementLower].name}`;
 
-      const subParts = [
-        PROMPT_DB.bodyCenters[state.current.bodyCenter],
-        PROMPT_DB.dynamics[state.current.dynamic].name
-      ];
-      if (isConnectionVisible()) {
-        subParts.push(PROMPT_DB.connections[state.current.connection]);
+      const subParts = [];
+      if (state.depth === 'trio') {
+        subParts.push(
+          PROMPT_DB.bodyCenters[state.current.bodyCenter],
+          PROMPT_DB.dynamics[state.current.dynamic].name
+        );
+      } else {
+        subParts.push('Pure Element Focus');
       }
-      if (state.wildcardEnabled) {
-        subParts.push(PROMPT_DB.wildcards[state.current.wildcard].text);
-      }
+      if (isConnectionVisible()) subParts.push(PROMPT_DB.connections[state.current.connection]);
+      if (state.wildcardEnabled) subParts.push(PROMPT_DB.wildcards[state.current.wildcard].text);
 
       state.savedCombos.unshift({
         sig,
         mode: state.mode,
+        depth: state.depth,
         wildcardEnabled: state.wildcardEnabled,
         connectionVisible: isConnectionVisible(),
         current: { ...state.current },
-        title: state.mode === 'partner' ? `Partner: ${title}` : state.mode === 'fusion' ? `Fusion: ${title}` : title,
-        subtitle: subParts.join(' • ')
+        title: state.mode === 'partner' ? `Partner · ${title}` : state.mode === 'fusion' ? `Fusion · ${title}` : title,
+        subtitle: subParts.join(' · ')
       });
-      if (state.savedCombos.length > 30) {
-        state.savedCombos.pop();
-      }
+      if (state.savedCombos.length > 30) state.savedCombos.pop();
     }
 
     saveFavoriteCombos();
@@ -1216,47 +1465,40 @@
       state.arc.active = false;
       renderArcStatus();
     }
-    state.mode = combo.mode;
-    dom.appShell.dataset.mode = combo.mode;
-    syncModeButtonsUI();
+    state.mode = combo.mode || 'single';
+    dom.appShell.dataset.mode = state.mode;
+    if (combo.depth) {
+      state.depth = combo.depth;
+      dom.appShell.dataset.depth = combo.depth;
+    }
 
-    if (combo.mode === 'partner') {
-      const savedHadConnection =
-        combo.connectionVisible !== undefined
-          ? Boolean(combo.connectionVisible)
-          : String(combo.sig || '').includes('|C:');
-      if (state.prefs.partnerConnectionEnabled !== savedHadConnection) {
-        state.prefs.partnerConnectionEnabled = savedHadConnection;
-        savePrefs();
-        renderStudioStripUI();
-      }
+    if (combo.mode === 'partner' && combo.connectionVisible !== undefined) {
+      state.prefs.partnerConnectionEnabled = Boolean(combo.connectionVisible);
+      savePrefs();
     }
 
     state.wildcardEnabled = Boolean(combo.wildcardEnabled);
     dom.appShell.dataset.wildcard = state.wildcardEnabled ? 'on' : 'off';
-    dom.wildcardToggleBtn.setAttribute('aria-pressed', String(state.wildcardEnabled));
-    dom.wildcardStateText.textContent = state.wildcardEnabled ? 'On' : 'Off';
 
     state.current = { ...state.current, ...combo.current };
+    syncAllControlsUI();
     renderCards(['element', 'elementUpper', 'elementLower', 'connection', 'bodyCenter', 'dynamic', 'wildcard']);
-    if (state.timerEnabled && !state.arc.active) {
-      resetTimerInterval();
-    }
-    scrollToSection(dom.deckTop);
+    if (state.timerEnabled && !state.arc.active) resetTimerInterval();
+    closeStudioDrawer();
   }
 
   function renderHistoryAndStarUI() {
     dom.undoBtn.disabled = state.history.length === 0;
     const isSaved = state.savedCombos.some((c) => c.sig === getCurrentComboSignature());
     dom.saveComboBtn.setAttribute('aria-pressed', String(isSaved));
-    dom.saveComboBtn.setAttribute('aria-label', isSaved ? 'Remove bookmarked combo' : 'Save favorite combo');
+    dom.saveComboBtn.setAttribute('aria-label', isSaved ? 'Remove bookmark' : 'Bookmark this prompt');
     dom.savedCountBadge.textContent = String(state.savedCombos.length);
   }
 
   function renderSavedCombosList() {
     if (state.savedCombos.length === 0) {
       dom.savedCombosList.innerHTML =
-        '<div class="saved-empty">No saved combos yet. Tap ★ beside DRAW / SHIFT anytime a movement combo sparks an idea.</div>';
+        '<div class="saved-empty">No saved combinations yet. Tap ★ beside DRAW whenever a movement spark hits.</div>';
       return;
     }
 
@@ -1276,8 +1518,8 @@
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'saved-item-del';
-      delBtn.setAttribute('aria-label', `Delete saved combo ${combo.title}`);
-      delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+      delBtn.setAttribute('aria-label', `Remove ${combo.title}`);
+      delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
       delBtn.addEventListener('click', () => {
         state.savedCombos.splice(idx, 1);
         saveFavoriteCombos();
@@ -1291,7 +1533,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 9. Prompt Exclusions / Deck Filter (Directly On Page)
+  // 11. Deck Filter & Movement Atlas Gallery
   // --------------------------------------------------------------------------
   function getTotalExcludedCount() {
     return Object.values(state.excluded).reduce((sum, set) => sum + set.size, 0);
@@ -1300,7 +1542,7 @@
   function renderFilterPanel() {
     const groups = [
       { key: 'bodyCenters', title: 'Body Centers', minActive: 1, items: PROMPT_DB.bodyCenters },
-      { key: 'dynamics', title: 'Dynamics / Time', minActive: 1, items: PROMPT_DB.dynamics.map((d) => d.name) },
+      { key: 'dynamics', title: 'Dynamics · Time', minActive: 1, items: PROMPT_DB.dynamics.map((d) => d.name) },
       { key: 'wildcards', title: 'Wildcards', minActive: 1, items: PROMPT_DB.wildcards.map((w) => w.text) },
       { key: 'connections', title: 'Partner Connections', minActive: 1, items: PROMPT_DB.connections },
       { key: 'elements', title: 'Elements (min 2)', minActive: 2, items: PROMPT_DB.elements.map((e) => e.name) }
@@ -1310,7 +1552,7 @@
 
     groups.forEach((group) => {
       const section = document.createElement('div');
-      const heading = document.createElement('h3');
+      const heading = document.createElement('h4');
       heading.className = 'filter-group-title';
       heading.textContent = group.title;
 
@@ -1334,11 +1576,9 @@
               const wcItem = PROMPT_DB.wildcards.find((w) => w.text === label);
               const targetScope = wcItem ? wcItem.scope : 'solo';
               const scopeItems = PROMPT_DB.wildcards.filter((w) => w.scope === targetScope);
-              const scopeActiveRemaining = scopeItems.filter((w) => !set.has(w.text)).length;
-              if (scopeActiveRemaining <= 1) return;
-            } else {
-              const activeRemaining = group.items.length - set.size;
-              if (activeRemaining <= group.minActive) return;
+              if (scopeItems.filter((w) => !set.has(w.text)).length <= 1) return;
+            } else if (group.items.length - set.size <= group.minActive) {
+              return;
             }
             set.add(label);
           }
@@ -1346,6 +1586,7 @@
           savePrefs();
           renderFilterPanel();
           ensureCurrentNotExcluded();
+          syncAllControlsUI();
         });
 
         chipsWrap.appendChild(chip);
@@ -1368,16 +1609,12 @@
       mutated.push('element');
     }
     if (state.excluded.elements.has(PROMPT_DB.elements[state.current.elementUpper].name)) {
-      state.current.elementUpper = dealFromBag('elements', [], {
-        forbidIndices: [state.current.elementLower]
-      });
+      state.current.elementUpper = dealFromBag('elements', [], { forbidIndices: [state.current.elementLower] });
       state.current.elementUpperCueIdx = nextElementCueIdx(state.current.elementUpper);
       mutated.push('elementUpper');
     }
     if (state.excluded.elements.has(PROMPT_DB.elements[state.current.elementLower].name)) {
-      state.current.elementLower = dealFromBag('elements', [], {
-        forbidIndices: [state.current.elementUpper]
-      });
+      state.current.elementLower = dealFromBag('elements', [], { forbidIndices: [state.current.elementUpper] });
       state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
       mutated.push('elementLower');
     }
@@ -1391,23 +1628,16 @@
       mutated.push('dynamic');
     }
     if (state.excluded.wildcards.has(PROMPT_DB.wildcards[state.current.wildcard].text)) {
-      state.current.wildcard = dealFromBag('wildcards', [], {
-        preferPartnerOnly: state.mode === 'partner'
-      });
+      state.current.wildcard = dealFromBag('wildcards', [], { preferPartnerOnly: state.mode === 'partner' });
       mutated.push('wildcard');
     }
     if (state.excluded.connections.has(PROMPT_DB.connections[state.current.connection])) {
       state.current.connection = dealFromBag('connections');
       mutated.push('connection');
     }
-    if (mutated.length > 0) {
-      renderCards(mutated);
-    }
+    if (mutated.length > 0) renderCards(mutated);
   }
 
-  // --------------------------------------------------------------------------
-  // 9b. Visual Elements & Dynamics Movement Quality Guide Renderer
-  // --------------------------------------------------------------------------
   function renderMovementGuide() {
     if (dom.elementsGallery) {
       dom.elementsGallery.innerHTML = '';
@@ -1419,14 +1649,14 @@
 
         const artWrap = document.createElement('div');
         artWrap.className = 'el-guide-art';
-        artWrap.innerHTML = `<img src="${el.art}" alt="${el.name} elemental imagery" loading="lazy" /><span class="el-guide-art-badge">${el.name}</span>`;
+        artWrap.innerHTML = `<img src="${el.art}" alt="${el.name} elemental artwork" loading="lazy" /><span class="el-guide-art-badge">${el.name}</span>`;
 
         const body = document.createElement('div');
         body.className = 'el-guide-body';
 
         const cue = document.createElement('div');
         cue.className = 'el-guide-cue';
-        cue.textContent = `${el.cue} · ${el.imagery.length} rotating cues`;
+        cue.textContent = el.cue;
 
         const sensory = document.createElement('p');
         sensory.className = 'el-guide-sensory';
@@ -1445,7 +1675,7 @@
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
         loadBtn.className = 'guide-load-btn';
-        loadBtn.textContent = `Practice ${el.name} ↑`;
+        loadBtn.textContent = `Practice ${el.name}`;
         loadBtn.addEventListener('click', () => {
           pushHistorySnapshot();
           if (state.mode === 'single') {
@@ -1457,9 +1687,6 @@
             state.current.element = idx;
             state.current.elementCueIdx = nextElementCueIdx(idx, avoid);
             renderCards(['element']);
-          } else if (state.current.elementLower === idx && state.locks.elementLower) {
-            state.current.elementLowerCueIdx = nextElementCueIdx(idx, state.current.elementLowerCueIdx);
-            renderCards(['elementLower']);
           } else {
             const avoid = state.current.elementUpper === idx ? state.current.elementUpperCueIdx : null;
             state.current.elementUpper = idx;
@@ -1470,7 +1697,8 @@
             }
             renderCards(['elementUpper', 'elementLower']);
           }
-          scrollToSection(dom.deckTop);
+          if (AudioEngine) AudioEngine.playDrawAccent(el.name);
+          closeStudioDrawer();
         });
         foot.appendChild(loadBtn);
 
@@ -1499,7 +1727,7 @@
 
         const cue = document.createElement('p');
         cue.className = 'dyn-guide-cue';
-        cue.textContent = `${dyn.cues[0]} (${dyn.cues.length} rotating cues)`;
+        cue.textContent = dyn.cues[0];
 
         const ul = document.createElement('ul');
         ul.className = 'dyn-guide-examples';
@@ -1514,14 +1742,15 @@
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
         loadBtn.className = 'guide-load-btn';
-        loadBtn.textContent = `Try ${dyn.name} ↑`;
+        loadBtn.textContent = `Try ${dyn.name}`;
         loadBtn.addEventListener('click', () => {
           pushHistorySnapshot();
+          if (state.depth === 'pure') setDepth('trio');
           const avoid = state.current.dynamic === idx ? state.current.dynamicCueIdx : null;
           state.current.dynamic = idx;
           state.current.dynamicCueIdx = nextDynamicCueIdx(idx, avoid);
           renderCards(['dynamic']);
-          scrollToSection(dom.deckTop);
+          closeStudioDrawer();
         });
         foot.appendChild(loadBtn);
 
@@ -1532,27 +1761,27 @@
   }
 
   // --------------------------------------------------------------------------
-  // 10. Deck Drawing, Evolve Mode & 5-Min Warm-Up Arc
+  // 12. Deck Drawing, Evolve Mode & 5-Min Warm-Up Arc
   // --------------------------------------------------------------------------
   let allLockedToastTimer = null;
 
   function showAllLockedFeedback() {
-    const activeLockedContainers = [];
+    const activeLocked = [];
     if (state.mode === 'single') {
-      activeLockedContainers.push(dom.singleElementSlot);
+      activeLocked.push(dom.singleElementSlot);
     } else {
-      activeLockedContainers.push(dom.upperElementSlot, dom.lowerElementSlot);
+      activeLocked.push(dom.upperElementSlot, dom.lowerElementSlot);
     }
-    if (isConnectionVisible()) activeLockedContainers.push(dom.connectionBridge);
-    activeLockedContainers.push(dom.bodyCenterCard, dom.dynamicCard);
-    if (state.wildcardEnabled) activeLockedContainers.push(dom.wildcardCard);
+    if (isConnectionVisible()) activeLocked.push(dom.connectionBridge);
+    if (state.depth === 'trio') activeLocked.push(dom.bodyCenterCard, dom.dynamicCard);
+    if (state.wildcardEnabled) activeLocked.push(dom.wildcardCard);
 
-    activeLockedContainers.forEach(triggerLockedNudge);
+    activeLocked.forEach(triggerLockedNudge);
 
-    dom.drawBtnLabel.textContent = 'ALL CARDS LOCKED';
+    dom.drawBtnLabel.textContent = 'ALL LOCKED';
     clearTimeout(allLockedToastTimer);
     allLockedToastTimer = setTimeout(() => {
-      dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
+      dom.drawBtnLabel.textContent = 'DRAW';
     }, 1100);
   }
 
@@ -1565,8 +1794,10 @@
       if (!state.locks.elementLower) slots.push('elementLower');
     }
     if (isConnectionVisible() && !state.locks.connection) slots.push('connection');
-    if (!state.locks.bodyCenter) slots.push('bodyCenter');
-    if (!state.locks.dynamic) slots.push('dynamic');
+    if (state.depth === 'trio') {
+      if (!state.locks.bodyCenter) slots.push('bodyCenter');
+      if (!state.locks.dynamic) slots.push('dynamic');
+    }
     if (state.wildcardEnabled && !state.locks.wildcard) slots.push('wildcard');
     return slots;
   }
@@ -1615,7 +1846,7 @@
 
   function drawShift({ fromTimer = false, forceSlots = null } = {}) {
     clearTimeout(allLockedToastTimer);
-    dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
+    dom.drawBtnLabel.textContent = 'DRAW';
 
     const unlockedSlots = forceSlots
       ? forceSlots.filter((s) => !state.locks[s])
@@ -1631,13 +1862,12 @@
     let slotsToMutate;
     if (forceSlots) {
       slotsToMutate = unlockedSlots;
-    } else if (state.prefs.evolveMode) {
+    } else if (state.prefs.evolveMode && unlockedSlots.length > 1) {
       let candidates = unlockedSlots.slice();
       const eligibleEls = getEligibleIndices('elements');
       if (state.mode !== 'single' && eligibleEls.length <= 2) {
         const upperUnlocked = candidates.includes('elementUpper');
         const lowerUnlocked = candidates.includes('elementLower');
-        // If only 1 dual slot is unlocked with only 2 elements, it cannot change without duplicating the locked half
         if (upperUnlocked !== lowerUnlocked) {
           const filtered = candidates.filter((s) => s !== 'elementUpper' && s !== 'elementLower');
           if (filtered.length > 0) candidates = filtered;
@@ -1685,6 +1915,8 @@
       if (AudioEngine) AudioEngine.playElementChime(primaryElName, 1);
       announceChangedPrompts(slotsToMutate, { afterChime: true });
     } else {
+      // AAA tactile sonic accent on manual draw!
+      if (AudioEngine) AudioEngine.playDrawAccent(primaryElName);
       announceChangedPrompts(slotsToMutate, { afterChime: false });
       if (state.timerEnabled && !state.arc.active) {
         resetTimerInterval();
@@ -1695,25 +1927,19 @@
   }
 
   // --------------------------------------------------------------------------
-  // 11. 5-Minute Elemental Warm-Up Arc
+  // 13. 5-Minute Elemental Warm-Up Arc & Completion Celebration
   // --------------------------------------------------------------------------
   function renderArcStatus() {
     dom.appShell.dataset.arc = state.arc.active ? 'on' : 'off';
     dom.arcStatusPill.hidden = !state.arc.active;
-    dom.startArcBtn.classList.toggle('is-active', state.arc.active);
-    dom.startArcBtn.setAttribute('aria-pressed', String(state.arc.active));
-    if (dom.mirrorArcLabel) {
-      dom.mirrorArcLabel.hidden = !state.arc.active;
-    }
-    renderModeGuide();
+    if (dom.mirrorArcLabel) dom.mirrorArcLabel.hidden = !state.arc.active;
+    syncAllControlsUI();
     if (!state.arc.active) return;
 
     const el = PROMPT_DB.elements[state.arc.elementIndex];
-    const stepText = `${el.name} ${state.arc.elementIndex + 1}/5`;
+    const stepText = `${el.name} · ${state.arc.elementIndex + 1} of 5`;
     dom.arcStepLabel.textContent = stepText;
-    if (dom.mirrorArcLabel) {
-      dom.mirrorArcLabel.textContent = stepText;
-    }
+    if (dom.mirrorArcLabel) dom.mirrorArcLabel.textContent = `${el.name} ${state.arc.elementIndex + 1}/5`;
 
     dom.arcDots.innerHTML = '';
     PROMPT_DB.elements.forEach((item, idx) => {
@@ -1730,15 +1956,14 @@
   function startElementalArc() {
     pushHistorySnapshot();
     clearTimeout(allLockedToastTimer);
-    dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
+    dom.drawBtnLabel.textContent = 'DRAW';
+    dom.completeOverlay.hidden = true;
 
     if (state.mode !== 'single') {
       state.mode = 'single';
       dom.appShell.dataset.mode = 'single';
-      syncModeButtonsUI();
     }
     state.locks.element = false;
-
     state.arc.active = true;
     state.arc.elementIndex = 0;
     state.arc.subStep = 0;
@@ -1747,14 +1972,16 @@
     state.current.elementCueIdx = nextElementCueIdx(0);
     const mutated = ['element'];
 
-    if (!state.locks.bodyCenter) {
-      state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
-      mutated.push('bodyCenter');
-    }
-    if (!state.locks.dynamic) {
-      state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
-      state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
-      mutated.push('dynamic');
+    if (state.depth === 'trio') {
+      if (!state.locks.bodyCenter) {
+        state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
+        mutated.push('bodyCenter');
+      }
+      if (!state.locks.dynamic) {
+        state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+        state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
+        mutated.push('dynamic');
+      }
     }
     if (state.wildcardEnabled && !state.locks.wildcard) {
       state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
@@ -1763,21 +1990,8 @@
 
     state.durationMode = 'arc';
     state.tapTimestamps = [];
-    dom.durationBtns.forEach((btn) => {
-      const active = btn.dataset.duration === 'arc';
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    dom.tapBpmBtn.hidden = true;
-
-    if (!state.timerEnabled) {
-      state.timerEnabled = true;
-      dom.appShell.dataset.timer = 'on';
-      dom.timerToggleBtn.setAttribute('aria-pressed', 'true');
-      dom.timerStateText.textContent = 'On';
-      dom.timerBar.hidden = false;
-      dom.mirrorTimerPill.hidden = !state.mirrorMode;
-    }
+    state.timerEnabled = true;
+    dom.appShell.dataset.timer = 'on';
 
     renderArcStatus();
     renderCards(mutated);
@@ -1797,10 +2011,22 @@
     state.arc.subStep += 1;
 
     if (state.arc.subStep < 3) {
-      const subSlots = state.wildcardEnabled
-        ? ['bodyCenter', 'dynamic', 'wildcard']
-        : ['bodyCenter', 'dynamic'];
-      drawShift({ fromTimer: true, forceSlots: subSlots });
+      if (state.depth === 'trio') {
+        const subSlots = state.wildcardEnabled
+          ? ['bodyCenter', 'dynamic', 'wildcard']
+          : ['bodyCenter', 'dynamic'];
+        drawShift({ fromTimer: true, forceSlots: subSlots });
+      } else {
+        // In Pure 1 mode, refresh imagery cue softly inside the same Element
+        state.current.elementCueIdx = nextElementCueIdx(
+          state.current.element,
+          state.current.elementCueIdx
+        );
+        renderCards(['element']);
+        if (AudioEngine) {
+          AudioEngine.playElementChime(PROMPT_DB.elements[state.current.element].name, 0.55);
+        }
+      }
       return true;
     }
 
@@ -1815,11 +2041,11 @@
       if (state.prefs.voiceEnabled) {
         speakText('Five minute warm up complete.', 320);
       }
-      dom.drawBtnLabel.textContent = 'WARM-UP COMPLETE';
-      clearTimeout(allLockedToastTimer);
-      allLockedToastTimer = setTimeout(() => {
-        dom.drawBtnLabel.textContent = 'DRAW / SHIFT';
-      }, 2800);
+      // Show celebratory Session Complete overlay!
+      dom.completeTitle.textContent = 'Five-Minute Arc Complete';
+      dom.completeSummary.textContent =
+        'You moved through Earth, Water, Fire, Air, and Aether with full presence.';
+      dom.completeOverlay.hidden = false;
       return false;
     }
 
@@ -1828,14 +2054,17 @@
     state.current.element = state.arc.elementIndex;
     state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     const mutated = ['element'];
-    if (!state.locks.bodyCenter) {
-      state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
-      mutated.push('bodyCenter');
-    }
-    if (!state.locks.dynamic) {
-      state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
-      state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
-      mutated.push('dynamic');
+
+    if (state.depth === 'trio') {
+      if (!state.locks.bodyCenter) {
+        state.current.bodyCenter = dealFromBag('bodyCenters', [state.current.bodyCenter]);
+        mutated.push('bodyCenter');
+      }
+      if (!state.locks.dynamic) {
+        state.current.dynamic = dealFromBag('dynamics', [state.current.dynamic]);
+        state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
+        mutated.push('dynamic');
+      }
     }
     if (state.wildcardEnabled && !state.locks.wildcard) {
       state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
@@ -1852,32 +2081,171 @@
   }
 
   // --------------------------------------------------------------------------
-  // 12. Mode, Wildcard, Studio Strip & Reset Controls
+  // 14. Branded Prompt Card PNG Export (Shareable Oracle Card)
   // --------------------------------------------------------------------------
-  function syncModeButtonsUI() {
-    dom.modeSingleBtn.classList.toggle('is-active', state.mode === 'single');
-    dom.modeSingleBtn.setAttribute('aria-pressed', String(state.mode === 'single'));
-    dom.modeFusionBtn.classList.toggle('is-active', state.mode === 'fusion');
-    dom.modeFusionBtn.setAttribute('aria-pressed', String(state.mode === 'fusion'));
-    dom.modePartnerBtn.classList.toggle('is-active', state.mode === 'partner');
-    dom.modePartnerBtn.setAttribute('aria-pressed', String(state.mode === 'partner'));
-    renderModeGuide();
+  async function exportPromptCardPng() {
+    const width = 1080;
+    const height = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const primaryEl =
+      state.mode === 'single'
+        ? PROMPT_DB.elements[state.current.element]
+        : PROMPT_DB.elements[state.current.elementUpper];
+
+    // Background obsidian fill
+    ctx.fillStyle = '#0b0c10';
+    ctx.fillRect(0, 0, width, height);
+
+    // Draw elemental painting
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = primaryEl.art;
+      });
+      const scale = Math.max(width / img.width, (height * 0.72) / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const dx = width - drawW * 0.88;
+      const dy = 0;
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+    } catch {
+      // Fallback gradient if image unavailable
+    }
+
+    // Theatrical bottom-up vignette
+    const grad = ctx.createLinearGradient(0, height * 0.25, 0, height);
+    grad.addColorStop(0, 'rgba(11, 12, 16, 0.08)');
+    grad.addColorStop(0.5, 'rgba(11, 12, 16, 0.78)');
+    grad.addColorStop(0.82, 'rgba(11, 12, 16, 0.96)');
+    grad.addColorStop(1, '#0b0c10');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Fine gold gallery frame
+    ctx.strokeStyle = 'rgba(226, 192, 120, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(42, 42, width - 84, height - 84);
+
+    // Top brand header
+    ctx.fillStyle = '#e2c078';
+    ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE ELEMENTAL DECK  ·  FLEUR DE DANCE', width / 2, 102);
+
+    // Main Element Title
+    ctx.textAlign = 'left';
+    const leftX = 88;
+    let cursorY = state.depth === 'trio' ? 840 : 940;
+
+    ctx.fillStyle = '#e2c078';
+    ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+    const modeLabel =
+      state.mode === 'single' ? 'ELEMENT' : state.mode === 'partner' ? 'PARTNER FLOW' : 'FUSION FLOW';
+    ctx.fillText(modeLabel, leftX, cursorY - 96);
+
+    ctx.fillStyle = '#f6f2ea';
+    ctx.font = '700 108px "Cinzel", Georgia, serif';
+    const mainHeading =
+      state.mode === 'single'
+        ? primaryEl.name
+        : `${primaryEl.name} × ${PROMPT_DB.elements[state.current.elementLower].name}`;
+    ctx.fillText(mainHeading, leftX, cursorY);
+
+    ctx.fillStyle = primaryEl.color;
+    ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(primaryEl.cue.toUpperCase(), leftX, cursorY + 48);
+
+    ctx.fillStyle = 'rgba(246, 242, 234, 0.92)';
+    ctx.font = 'italic 500 44px "Cormorant Garamond", Georgia, serif';
+    const activeImagery = primaryEl.imagery[state.current.elementCueIdx % primaryEl.imagery.length];
+    ctx.fillText(`“${activeImagery}”`, leftX, cursorY + 110);
+
+    if (state.depth === 'trio') {
+      // Hairline divider
+      ctx.strokeStyle = 'rgba(226, 192, 120, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(leftX, cursorY + 154);
+      ctx.lineTo(width - leftX, cursorY + 154);
+      ctx.stroke();
+
+      const centerName = PROMPT_DB.bodyCenters[state.current.bodyCenter];
+      const dynName = PROMPT_DB.dynamics[state.current.dynamic].name;
+
+      ctx.fillStyle = 'rgba(214, 205, 190, 0.65)';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('BODY CENTER', leftX, cursorY + 206);
+      ctx.fillText('DYNAMIC · TIME', width / 2 + 20, cursorY + 206);
+
+      ctx.fillStyle = '#f6f2ea';
+      ctx.font = '600 42px "Cinzel", Georgia, serif';
+      ctx.fillText(centerName, leftX, cursorY + 258);
+      ctx.fillText(dynName, width / 2 + 20, cursorY + 258);
+    }
+
+    // Bottom URL signature
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(226, 192, 120, 0.72)';
+    ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('fleurdedance.com/movement-games', width / 2, height - 74);
+
+    try {
+      const link = document.createElement('a');
+      link.download = `elemental-deck-${primaryEl.name.toLowerCase()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch {
+      // Ignore canvas export failures on restricted environments
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 15. Mode, Depth, Audio & Studio Controls Sync
+  // --------------------------------------------------------------------------
+  function setDepth(nextDepth) {
+    if (nextDepth !== 'pure' && nextDepth !== 'trio') return;
+    state.depth = nextDepth;
+    dom.appShell.dataset.depth = nextDepth;
+    savePrefs();
+    syncAllControlsUI();
+    renderHistoryAndStarUI();
   }
 
   function setMode(newMode) {
-    if (state.mode === newMode) return;
-    if (state.arc.active && newMode !== 'single') {
+    if (newMode === 'arc') {
+      closeAllPopovers();
+      primeSpeech();
+      startElementalArc();
+      return;
+    }
+
+    if (state.mode === newMode && !state.arc.active) {
+      closeAllPopovers();
+      return;
+    }
+
+    if (state.arc.active) {
       state.arc.active = false;
+      setTimerRunning(false);
+      state.timerEnabled = false;
+      dom.appShell.dataset.timer = 'off';
+      state.durationMode = '30';
       renderArcStatus();
     }
 
     const prevMode = state.mode;
     state.mode = newMode;
     dom.appShell.dataset.mode = newMode;
-    syncModeButtonsUI();
 
     const mutated = [];
-
     if (newMode === 'fusion' || newMode === 'partner') {
       if (prevMode === 'single') {
         state.current.elementUpper = state.current.element;
@@ -1920,14 +2288,28 @@
       }
     }
 
+    syncAllControlsUI();
     renderCards(mutated);
+    closeAllPopovers();
+  }
+
+  function setSoundtrackEnabled(enabled) {
+    state.soundtrackEnabled = Boolean(enabled);
+    if (AudioEngine) {
+      const isPhrase = state.durationMode === '4x8' || state.durationMode === '8x8';
+      AudioEngine.setCustomBpm(isPhrase ? state.bpm : null);
+      AudioEngine.setSoundtrackVolume(state.soundtrackVolume);
+      syncAudioActiveElements();
+      AudioEngine.setSoundtrackEnabled(state.soundtrackEnabled);
+    }
+    syncAllControlsUI();
+    syncWakeLock();
   }
 
   function toggleWildcard() {
     state.wildcardEnabled = !state.wildcardEnabled;
     dom.appShell.dataset.wildcard = state.wildcardEnabled ? 'on' : 'off';
-    dom.wildcardToggleBtn.setAttribute('aria-pressed', String(state.wildcardEnabled));
-    dom.wildcardStateText.textContent = state.wildcardEnabled ? 'On' : 'Off';
+    syncAllControlsUI();
 
     if (state.wildcardEnabled && !state.locks.wildcard) {
       state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard], {
@@ -1944,7 +2326,7 @@
     state.prefs.wildcardScope = nextScope;
     state.bags.wildcards = [];
     savePrefs();
-    renderStudioStripUI();
+    syncAllControlsUI();
 
     const currentWc = PROMPT_DB.wildcards[state.current.wildcard];
     if (state.mode !== 'partner' && nextScope === 'solo' && currentWc && currentWc.scope !== 'solo') {
@@ -1959,52 +2341,25 @@
     renderLockStates();
   }
 
-  function setSoundtrackEnabled(enabled) {
-    state.soundtrackEnabled = Boolean(enabled);
-    if (AudioEngine) {
-      const isPhrase = state.durationMode === '4x8' || state.durationMode === '8x8';
-      AudioEngine.setCustomBpm(isPhrase ? state.bpm : null);
-      AudioEngine.setSoundtrackVolume(state.soundtrackVolume);
-      syncAudioActiveElements();
-      AudioEngine.setSoundtrackEnabled(state.soundtrackEnabled);
-    }
-    renderStudioStripUI();
-    syncWakeLock();
-  }
-
   function resetDeck() {
     Object.keys(state.locks).forEach((key) => {
       state.locks[key] = false;
     });
 
     state.arc.active = false;
-    renderArcStatus();
-
-    if (state.timerEnabled) {
-      state.timerEnabled = false;
-      dom.appShell.dataset.timer = 'off';
-      dom.timerToggleBtn.setAttribute('aria-pressed', 'false');
-      dom.timerStateText.textContent = 'Off';
-      dom.timerBar.hidden = true;
-      dom.mirrorTimerPill.hidden = true;
-    }
+    state.timerEnabled = false;
+    dom.appShell.dataset.timer = 'off';
     setWarningVisual(false);
     setTimerRunning(false);
     setDurationMode('30');
+    renderArcStatus();
 
-    if (state.wildcardEnabled) {
-      state.wildcardEnabled = false;
-      dom.appShell.dataset.wildcard = 'off';
-      dom.wildcardToggleBtn.setAttribute('aria-pressed', 'false');
-      dom.wildcardStateText.textContent = 'Off';
-    }
-
+    state.wildcardEnabled = false;
+    dom.appShell.dataset.wildcard = 'off';
     state.mode = 'single';
     dom.appShell.dataset.mode = 'single';
-    syncModeButtonsUI();
 
     cancelSpeech();
-
     clearAllBags();
     state.history = [];
     state.tapTimestamps = [];
@@ -2021,23 +2376,21 @@
     state.current.wildcard = dealFromBag('wildcards', [state.current.wildcard]);
     state.current.connection = dealFromBag('connections', [state.current.connection]);
 
-    dom.resetBtn.classList.remove('is-resetting');
-    void dom.resetBtn.offsetWidth;
-    dom.resetBtn.classList.add('is-resetting');
-
+    syncAllControlsUI();
     renderCards(['element', 'bodyCenter', 'dynamic']);
+    closeStudioDrawer();
   }
 
   function setMirrorMode(enabled, { syncBrowserFullscreen = true } = {}) {
     if (state.mirrorMode === enabled) return;
     state.mirrorMode = enabled;
     dom.appShell.dataset.mirror = enabled ? 'on' : 'off';
-    dom.mirrorToggleBtn.setAttribute('aria-pressed', String(enabled));
     dom.mirrorHud.hidden = !enabled;
     dom.mirrorTimerPill.hidden = !(enabled && state.timerEnabled);
-
     if (enabled) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      closeAllPopovers();
+      closeStudioDrawer();
+      closeFeelPeek();
     }
 
     if (syncBrowserFullscreen) {
@@ -2061,83 +2414,107 @@
     }
   });
 
-  function renderModeGuide() {
-    if (!dom.modeGuideCard) return;
-    const key = state.arc.active ? 'arc' : state.mode;
-    const copy = MODE_GUIDE_COPY[key] || MODE_GUIDE_COPY.single;
-    dom.modeGuideCard.hidden = !state.guideVisible;
-    if (dom.guideToggleBtn) {
-      dom.guideToggleBtn.setAttribute('aria-pressed', String(state.guideVisible));
-    }
-    if (dom.modeGuideBadge) dom.modeGuideBadge.textContent = copy.badge;
-    if (dom.modeGuideTitle) dom.modeGuideTitle.textContent = copy.title;
-    if (dom.modeGuideObjective) dom.modeGuideObjective.innerHTML = copy.objective;
-  }
+  function syncAllControlsUI() {
+    // Mode pill label
+    const modeNames = { single: 'Solo Flow', fusion: 'Fusion', partner: 'Partner' };
+    const pureSuffix = state.depth === 'pure' ? ' · Element Only' : '';
+    dom.modePillLabel.textContent = state.arc.active
+      ? '5m Warm-Up Arc'
+      : `${modeNames[state.mode]}${pureSuffix}`;
 
-  function renderStudioStripUI() {
+    dom.modeSingleBtn.classList.toggle('is-active', state.mode === 'single' && !state.arc.active);
+    dom.modeArcBtn.classList.toggle('is-active', state.arc.active);
+    dom.modeFusionBtn.classList.toggle('is-active', state.mode === 'fusion');
+    dom.modePartnerBtn.classList.toggle('is-active', state.mode === 'partner');
+
+    dom.depthBtns.forEach((btn) => {
+      const active = btn.dataset.depthSelect === state.depth;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    // Timer UI
+    dom.timerToggleBtn.setAttribute('aria-pressed', String(state.timerEnabled));
+    dom.timerToggleBtn.classList.toggle('is-active', state.timerEnabled);
+    dom.timerStateText.textContent = state.timerEnabled ? 'On' : 'Off';
+    dom.timerPopoverBtn.classList.toggle('is-active', state.timerEnabled);
+    dom.railTimerReadout.hidden = !state.timerEnabled;
+    dom.stageTimerTrack.hidden = !state.timerEnabled;
+    dom.timerControlsRow.hidden = !state.timerEnabled;
+    dom.mirrorTimerPill.hidden = !(state.mirrorMode && state.timerEnabled);
+
+    const isPhraseMode = state.durationMode === '4x8' || state.durationMode === '8x8';
+    dom.tapBpmRow.hidden = !isPhraseMode;
+    dom.bpmValueLabel.textContent = `${state.bpm} BPM`;
+
+    dom.durationBtns.forEach((btn) => {
+      const active = btn.dataset.duration === state.durationMode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    // Audio UI
     dom.soundtrackToggleBtn.setAttribute('aria-pressed', String(state.soundtrackEnabled));
     dom.soundtrackToggleBtn.classList.toggle('is-active', state.soundtrackEnabled);
-    if (dom.stripVolWrap) dom.stripVolWrap.hidden = !state.soundtrackEnabled;
+    dom.soundtrackStateText.textContent = state.soundtrackEnabled ? 'On' : 'Off';
+    dom.soundtrackVolRow.hidden = !state.soundtrackEnabled;
     dom.soundtrackVolumeSlider.value = String(Math.round(state.soundtrackVolume * 100));
     dom.soundtrackVolumeValue.textContent = `${Math.round(state.soundtrackVolume * 100)}%`;
 
-    dom.evolveToggleBtn.setAttribute('aria-pressed', String(state.prefs.evolveMode));
-    dom.evolveToggleBtn.classList.toggle('is-active', state.prefs.evolveMode);
-    dom.appShell.dataset.evolve = state.prefs.evolveMode ? 'on' : 'off';
-    dom.evolveBadge.hidden = !state.prefs.evolveMode;
+    dom.audioToggleBtn.setAttribute('aria-pressed', String(state.audioEnabled));
+    dom.audioToggleBtn.classList.toggle('is-active', state.audioEnabled);
+    dom.audioStateLabel.textContent = state.audioEnabled ? 'On' : 'Off';
+    if (AudioEngine) AudioEngine.setChimeEnabled(state.audioEnabled);
 
     dom.voiceToggleBtn.setAttribute('aria-pressed', String(state.prefs.voiceEnabled));
     dom.voiceToggleBtn.classList.toggle('is-active', state.prefs.voiceEnabled);
+    dom.voiceStateText.textContent = state.prefs.voiceEnabled ? 'On' : 'Off';
+    if (!speechSupported) dom.voiceToggleBtn.disabled = true;
 
-    dom.warningToggleBtn.setAttribute('aria-pressed', String(state.prefs.warningEnabled));
-    dom.warningToggleBtn.classList.toggle('is-active', state.prefs.warningEnabled);
+    const anyAudioLive = state.soundtrackEnabled || state.prefs.voiceEnabled;
+    dom.audioActiveDot.hidden = !anyAudioLive;
+    dom.audioPopoverBtn.classList.toggle('is-active', anyAudioLive);
 
-    dom.tapStageToggleBtn.setAttribute('aria-pressed', String(state.prefs.tapStageEnabled));
-    dom.tapStageToggleBtn.classList.toggle('is-active', state.prefs.tapStageEnabled);
-    dom.appShell.dataset.tapStage = state.prefs.tapStageEnabled ? 'on' : 'off';
+    // Drawer Settings
+    dom.wildcardToggleBtn.setAttribute('aria-pressed', String(state.wildcardEnabled));
+    dom.wildcardToggleBtn.classList.toggle('is-active', state.wildcardEnabled);
+    dom.wildcardStateText.textContent = state.wildcardEnabled ? 'On' : 'Off';
+
+    dom.evolveToggleBtn.setAttribute('aria-pressed', String(state.prefs.evolveMode));
+    dom.evolveToggleBtn.classList.toggle('is-active', state.prefs.evolveMode);
+    dom.evolveStateText.textContent = state.prefs.evolveMode ? 'On' : 'Off';
+    dom.appShell.dataset.evolve = state.prefs.evolveMode ? 'on' : 'off';
+    dom.evolveBadge.hidden = !state.prefs.evolveMode;
 
     dom.connectionLensToggleBtn.setAttribute('aria-pressed', String(state.prefs.partnerConnectionEnabled));
     dom.connectionLensToggleBtn.classList.toggle('is-active', state.prefs.partnerConnectionEnabled);
+    dom.connectionStateText.textContent = state.prefs.partnerConnectionEnabled ? 'On' : 'Off';
 
     const isAll = state.prefs.wildcardScope === 'all';
     dom.wildcardScopeBtn.setAttribute('aria-pressed', String(isAll));
     dom.wildcardScopeBtn.classList.toggle('is-active', isAll);
-    dom.wildcardScopeLabel.textContent = isAll ? 'Deck: All' : 'Deck: Solo';
+    dom.wildcardScopeLabel.textContent = isAll ? 'All' : 'Solo';
 
-    // Update More Options drawer + subtle active count badge
-    if (dom.studioOptionsDrawer) dom.studioOptionsDrawer.hidden = !state.moreOptionsOpen;
-    if (dom.moreOptionsBtn) {
-      dom.moreOptionsBtn.setAttribute('aria-expanded', String(state.moreOptionsOpen));
-      dom.moreOptionsBtn.classList.toggle('is-active', state.moreOptionsOpen);
-    }
-    if (dom.moreOptionsArrow) dom.moreOptionsArrow.textContent = state.moreOptionsOpen ? '▴' : '▾';
-    if (dom.moreOptionsBadge) {
-      let activeCustom = 0;
-      if (state.prefs.evolveMode) activeCustom++;
-      if (!state.prefs.warningEnabled) activeCustom++;
-      if (!state.prefs.tapStageEnabled) activeCustom++;
-      if (!state.prefs.partnerConnectionEnabled) activeCustom++;
-      if (isAll) activeCustom++;
-      dom.moreOptionsBadge.textContent = String(activeCustom);
-      dom.moreOptionsBadge.hidden = activeCustom === 0;
-    }
+    dom.warningToggleBtn.setAttribute('aria-pressed', String(state.prefs.warningEnabled));
+    dom.warningToggleBtn.classList.toggle('is-active', state.prefs.warningEnabled);
+    dom.warningStateText.textContent = state.prefs.warningEnabled ? 'On' : 'Off';
 
-    dom.audioToggleBtn.setAttribute('aria-pressed', String(state.audioEnabled));
-    dom.audioToggleBtn.classList.toggle('is-active', state.audioEnabled);
-    dom.audioStateLabel.textContent = state.audioEnabled ? 'Chime' : 'Muted';
-    if (AudioEngine) AudioEngine.setChimeEnabled(state.audioEnabled);
+    dom.tapStageToggleBtn.setAttribute('aria-pressed', String(state.prefs.tapStageEnabled));
+    dom.tapStageToggleBtn.classList.toggle('is-active', state.prefs.tapStageEnabled);
+    dom.tapStageStateText.textContent = state.prefs.tapStageEnabled ? 'On' : 'Off';
+    dom.appShell.dataset.tapStage = state.prefs.tapStageEnabled ? 'on' : 'off';
 
-    dom.bpmValueLabel.textContent = `${state.bpm} BPM`;
-
-    if (!speechSupported) {
-      dom.voiceToggleBtn.disabled = true;
-    }
-
-    renderModeGuide();
+    // Active modifiers badge on Studio Drawer icon
+    let activeModCount = 0;
+    if (state.wildcardEnabled) activeModCount++;
+    if (state.prefs.evolveMode) activeModCount++;
+    if (getTotalExcludedCount() > 0) activeModCount++;
+    dom.drawerCountBadge.hidden = activeModCount === 0;
+    dom.drawerCountBadge.textContent = String(activeModCount);
   }
 
   // --------------------------------------------------------------------------
-  // 13. Timer Engine
+  // 16. Wall-Clock Timer Engine (Background-Tab Safe)
   // --------------------------------------------------------------------------
   function getIntervalDurationMs() {
     if (state.durationMode === 'arc') return 20000;
@@ -2164,6 +2541,7 @@
     const formatted = formatCountdown(remainingMs);
 
     dom.timerCountdown.textContent = formatted;
+    dom.railTimerReadout.textContent = formatted;
     dom.mirrorTimerCountdown.textContent = formatted;
     dom.timerProgressBar.style.transform = `scaleX(${ratio})`;
     dom.timerRingFill.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
@@ -2263,9 +2641,7 @@
     dom.playPauseBtn.classList.toggle('is-playing', running);
     dom.playPauseBtn.setAttribute('aria-label', running ? 'Pause timer' : 'Resume timer');
     dom.playPauseLabel.textContent = running ? 'Pause' : 'Play';
-    if (dom.mirrorTimerState) {
-      dom.mirrorTimerState.textContent = running ? 'Pause' : 'Play';
-    }
+    if (dom.mirrorTimerState) dom.mirrorTimerState.textContent = running ? 'Pause' : 'Play';
 
     if (running && state.timerEnabled) {
       if (AudioEngine) AudioEngine.ensureContext();
@@ -2295,10 +2671,6 @@
 
     state.timerEnabled = !state.timerEnabled;
     dom.appShell.dataset.timer = state.timerEnabled ? 'on' : 'off';
-    dom.timerToggleBtn.setAttribute('aria-pressed', String(state.timerEnabled));
-    dom.timerStateText.textContent = state.timerEnabled ? 'On' : 'Off';
-    dom.timerBar.hidden = !state.timerEnabled;
-    dom.mirrorTimerPill.hidden = !(state.mirrorMode && state.timerEnabled);
 
     if (state.timerEnabled) {
       if (AudioEngine) AudioEngine.ensureContext();
@@ -2308,12 +2680,13 @@
     } else {
       if (state.arc.active || state.durationMode === 'arc') {
         state.arc.active = false;
+        state.durationMode = '30';
         renderArcStatus();
-        setDurationMode('30');
       }
       setWarningVisual(false);
       setTimerRunning(false);
     }
+    syncAllControlsUI();
   }
 
   function setDurationMode(mode) {
@@ -2323,37 +2696,23 @@
     }
 
     state.arc.active = false;
-    renderArcStatus();
-
     state.durationMode = mode;
     state.tapTimestamps = [];
-    dom.durationBtns.forEach((btn) => {
-      const active = btn.dataset.duration === mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
+    renderArcStatus();
 
     const isPhraseMode = mode === '4x8' || mode === '8x8';
-    dom.tapBpmBtn.hidden = !isPhraseMode;
-    if (AudioEngine) {
-      AudioEngine.setCustomBpm(isPhraseMode ? state.bpm : null);
-    }
+    if (AudioEngine) AudioEngine.setCustomBpm(isPhraseMode ? state.bpm : null);
+    syncAllControlsUI();
     resetTimerInterval();
   }
 
   function handleTapBpm() {
     const now = performance.now();
     const last = state.tapTimestamps[state.tapTimestamps.length - 1];
-    if (last && now - last < 250) {
-      return;
-    }
-    if (last && now - last > 1600) {
-      state.tapTimestamps = [];
-    }
+    if (last && now - last < 250) return;
+    if (last && now - last > 1600) state.tapTimestamps = [];
     state.tapTimestamps.push(now);
-    if (state.tapTimestamps.length > 6) {
-      state.tapTimestamps.shift();
-    }
+    if (state.tapTimestamps.length > 6) state.tapTimestamps.shift();
 
     dom.tapBpmBtn.classList.add('is-tapped');
     setTimeout(() => dom.tapBpmBtn.classList.remove('is-tapped'), 110);
@@ -2366,11 +2725,8 @@
       intervals.sort((a, b) => a - b);
       const mid = Math.floor(intervals.length / 2);
       const medianMs =
-        intervals.length % 2 === 1
-          ? intervals[mid]
-          : (intervals[mid - 1] + intervals[mid]) / 2;
-      const nextBpm = Math.max(55, Math.min(180, Math.round(60000 / medianMs)));
-      state.bpm = nextBpm;
+        intervals.length % 2 === 1 ? intervals[mid] : (intervals[mid - 1] + intervals[mid]) / 2;
+      state.bpm = Math.max(55, Math.min(180, Math.round(60000 / medianMs)));
       dom.bpmValueLabel.textContent = `${state.bpm} BPM`;
       if (AudioEngine) AudioEngine.setCustomBpm(state.bpm);
       savePrefs();
@@ -2378,70 +2734,115 @@
     }
   }
 
-  function toggleAudio() {
-    state.audioEnabled = !state.audioEnabled;
-    savePrefs();
-    renderStudioStripUI();
+  // --------------------------------------------------------------------------
+  // 17. Welcome Gate Logic
+  // --------------------------------------------------------------------------
+  function openWelcomeGate() {
+    closeAllPopovers();
+    closeStudioDrawer();
+    closeFeelPeek();
+    dom.appShell.dataset.welcome = 'open';
+  }
 
-    if (state.audioEnabled && AudioEngine) {
+  function enterFromWelcome() {
+    if (AudioEngine) AudioEngine.ensureContext();
+    state.welcomed = true;
+    dom.appShell.dataset.welcome = 'closed';
+
+    if (state.welcomeChoice === 'arc') {
+      setDepth('trio');
+      startElementalArc();
+    } else if (state.welcomeChoice === 'partner') {
+      setDepth('trio');
+      setMode('partner');
+    } else {
+      setDepth('trio');
+      setMode('single');
+    }
+
+    savePrefs();
+
+    if (dom.welcomeAmbienceCheck && dom.welcomeAmbienceCheck.checked) {
+      setSoundtrackEnabled(true);
+    }
+
+    if (AudioEngine && !state.arc.active) {
       const [primaryEl] = getActiveElementNames();
-      AudioEngine.playElementChime(primaryEl, 0.7);
+      AudioEngine.playElementChime(primaryEl, 0.72);
     }
   }
 
   // --------------------------------------------------------------------------
-  // 14. Event Listeners
+  // 18. Event Listeners
   // --------------------------------------------------------------------------
-  dom.modeSingleBtn.addEventListener('click', (e) => {
-    setMode('single');
+  dom.brandHomeBtn.addEventListener('click', (e) => {
+    openWelcomeGate();
     e.currentTarget.blur();
   });
 
-  dom.modeFusionBtn.addEventListener('click', (e) => {
-    setMode('fusion');
-    e.currentTarget.blur();
-  });
-
-  dom.modePartnerBtn.addEventListener('click', (e) => {
-    setMode('partner');
-    e.currentTarget.blur();
-  });
-
-  dom.timerToggleBtn.addEventListener('click', (e) => {
-    toggleTimerEnabled();
-    e.currentTarget.blur();
-  });
-
-  dom.wildcardToggleBtn.addEventListener('click', (e) => {
-    toggleWildcard();
-    e.currentTarget.blur();
-  });
-
-  dom.resetBtn.addEventListener('click', (e) => {
-    resetDeck();
-    e.currentTarget.blur();
-  });
-
-  dom.mirrorToggleBtn.addEventListener('click', (e) => {
-    setMirrorMode(!state.mirrorMode);
-    e.currentTarget.blur();
-  });
-
-  dom.exitMirrorBtn.addEventListener('click', (e) => {
+  dom.modeMenuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    setMirrorMode(false);
+    togglePopover(dom.modeMenuBtn, dom.modePopover);
   });
 
-  dom.mirrorTimerPill.addEventListener('click', (e) => {
+  dom.timerPopoverBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    setTimerRunning(!state.timerRunning);
+    togglePopover(dom.timerPopoverBtn, dom.timerPopover);
+  });
+
+  dom.audioPopoverBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePopover(dom.audioPopoverBtn, dom.audioPopover);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.popover-anchor')) {
+      closeAllPopovers();
+    }
+  });
+
+  dom.modeSingleBtn.addEventListener('click', () => setMode('single'));
+  dom.modeArcBtn.addEventListener('click', () => setMode('arc'));
+  dom.modeFusionBtn.addEventListener('click', () => setMode('fusion'));
+  dom.modePartnerBtn.addEventListener('click', () => setMode('partner'));
+
+  dom.depthBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setDepth(btn.dataset.depthSelect);
+    });
+  });
+
+  dom.pureToTrioBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setDepth('trio');
     e.currentTarget.blur();
   });
 
-  // Direct On-Page Studio Strip Listeners
-  dom.soundtrackToggleBtn.addEventListener('click', (e) => {
+  dom.timerToggleBtn.addEventListener('click', () => toggleTimerEnabled());
+  dom.durationBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.timerEnabled && btn.dataset.duration !== 'arc') {
+        setDurationMode(btn.dataset.duration);
+        toggleTimerEnabled();
+      } else {
+        setDurationMode(btn.dataset.duration);
+      }
+    });
+  });
+  dom.tapBpmBtn.addEventListener('click', () => handleTapBpm());
+  dom.playPauseBtn.addEventListener('click', () => setTimerRunning(!state.timerRunning));
+  dom.arcStopBtn.addEventListener('click', () => {
+    state.arc.active = false;
+    setTimerRunning(false);
+    state.timerEnabled = false;
+    dom.appShell.dataset.timer = 'off';
+    state.durationMode = '30';
+    renderArcStatus();
+  });
+
+  // Audio Controls
+  dom.soundtrackToggleBtn.addEventListener('click', () => {
     setSoundtrackEnabled(!state.soundtrackEnabled);
-    e.currentTarget.blur();
   });
 
   dom.soundtrackVolumeSlider.addEventListener('input', (e) => {
@@ -2452,141 +2853,100 @@
     savePrefs();
   });
 
-  dom.soundtrackVolumeSlider.addEventListener('change', (e) => {
-    e.currentTarget.blur();
-  });
-
-  dom.soundtrackVolumeSlider.addEventListener('pointerup', (e) => {
-    e.currentTarget.blur();
-  });
-
-  dom.evolveToggleBtn.addEventListener('click', (e) => {
-    state.prefs.evolveMode = !state.prefs.evolveMode;
-    state.bags.evolveSlots = [];
+  dom.audioToggleBtn.addEventListener('click', () => {
+    state.audioEnabled = !state.audioEnabled;
     savePrefs();
-    renderStudioStripUI();
-    e.currentTarget.blur();
+    syncAllControlsUI();
+    if (state.audioEnabled && AudioEngine) {
+      const [primaryEl] = getActiveElementNames();
+      AudioEngine.playElementChime(primaryEl, 0.65);
+    }
   });
 
-  dom.voiceToggleBtn.addEventListener('click', (e) => {
+  dom.voiceToggleBtn.addEventListener('click', () => {
     if (!speechSupported) return;
     state.prefs.voiceEnabled = !state.prefs.voiceEnabled;
     savePrefs();
-    renderStudioStripUI();
+    syncAllControlsUI();
     if (state.prefs.voiceEnabled) {
       speechPrimed = true;
       speakText('Voice callouts on', 0, { force: true });
     } else {
       cancelSpeech();
     }
-    e.currentTarget.blur();
   });
 
-  dom.warningToggleBtn.addEventListener('click', (e) => {
+  // Studio Drawer
+  dom.studioDrawerBtn.addEventListener('click', () => openStudioDrawer('controls'));
+  dom.closeDrawerBtn.addEventListener('click', () => closeStudioDrawer());
+  dom.studioDrawerBackdrop.addEventListener('click', () => closeStudioDrawer());
+  dom.drawerTabs.forEach((tab) => {
+    tab.addEventListener('click', () => switchDrawerTab(tab.dataset.drawerTab));
+  });
+
+  dom.wildcardToggleBtn.addEventListener('click', () => toggleWildcard());
+  dom.evolveToggleBtn.addEventListener('click', () => {
+    state.prefs.evolveMode = !state.prefs.evolveMode;
+    state.bags.evolveSlots = [];
+    savePrefs();
+    syncAllControlsUI();
+  });
+  dom.connectionLensToggleBtn.addEventListener('click', () => {
+    state.prefs.partnerConnectionEnabled = !state.prefs.partnerConnectionEnabled;
+    savePrefs();
+    syncAllControlsUI();
+    renderCards([]);
+  });
+  dom.wildcardScopeBtn.addEventListener('click', () => toggleWildcardScope());
+  dom.warningToggleBtn.addEventListener('click', () => {
     state.prefs.warningEnabled = !state.prefs.warningEnabled;
     if (!state.prefs.warningEnabled) setWarningVisual(false);
     savePrefs();
-    renderStudioStripUI();
-    e.currentTarget.blur();
+    syncAllControlsUI();
   });
-
-  dom.tapStageToggleBtn.addEventListener('click', (e) => {
+  dom.tapStageToggleBtn.addEventListener('click', () => {
     state.prefs.tapStageEnabled = !state.prefs.tapStageEnabled;
     savePrefs();
-    renderStudioStripUI();
-    e.currentTarget.blur();
+    syncAllControlsUI();
   });
 
-  dom.connectionLensToggleBtn.addEventListener('click', (e) => {
-    state.prefs.partnerConnectionEnabled = !state.prefs.partnerConnectionEnabled;
-    savePrefs();
-    renderStudioStripUI();
-    renderCards([]);
-    e.currentTarget.blur();
+  dom.mirrorToggleBtn.addEventListener('click', () => setMirrorMode(true));
+  dom.exitMirrorBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMirrorMode(false);
+  });
+  dom.mirrorTimerPill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setTimerRunning(!state.timerRunning);
   });
 
-  dom.wildcardScopeBtn.addEventListener('click', (e) => {
-    toggleWildcardScope();
-    e.currentTarget.blur();
+  dom.exportCardBtn.addEventListener('click', () => exportPromptCardPng());
+  dom.resetBtn.addEventListener('click', () => resetDeck());
+
+  // Feel-It Contextual Peek
+  dom.singleFeelBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openFeelPeek('element');
+  });
+  dom.dynamicFeelBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openFeelPeek('dynamic');
+  });
+  dom.feelPeekCloseBtn.addEventListener('click', () => closeFeelPeek());
+  dom.feelPeekBackdrop.addEventListener('click', (e) => {
+    if (e.target === dom.feelPeekBackdrop) closeFeelPeek();
+  });
+  dom.feelOpenAtlasBtn.addEventListener('click', () => {
+    closeFeelPeek();
+    openStudioDrawer('atlas');
   });
 
-  dom.startArcBtn.addEventListener('click', (e) => {
-    if (state.arc.active) {
-      setDurationMode('30');
-      setTimerRunning(false);
-    } else {
-      primeSpeech();
-      startElementalArc();
-    }
-    e.currentTarget.blur();
-  });
-
-  dom.jumpSavedBtn.addEventListener('click', (e) => {
-    scrollToSection(dom.savedSection);
-    e.currentTarget.blur();
-  });
-
-  dom.jumpFilterBtn.addEventListener('click', (e) => {
-    scrollToSection(dom.filterSection);
-    e.currentTarget.blur();
-  });
-
-  dom.jumpExamplesBtn.addEventListener('click', (e) => {
-    scrollToSection(dom.movementGuideSection);
-    e.currentTarget.blur();
-  });
-
-  dom.jumpGuideBtn.addEventListener('click', (e) => {
-    scrollToSection(dom.guideSection);
-    e.currentTarget.blur();
-  });
-
-  if (dom.guideToggleBtn) {
-    dom.guideToggleBtn.addEventListener('click', (e) => {
-      state.guideVisible = !state.guideVisible;
-      savePrefs();
-      renderModeGuide();
-      e.currentTarget.blur();
-    });
-  }
-
-  if (dom.guideHideBtn) {
-    dom.guideHideBtn.addEventListener('click', (e) => {
-      state.guideVisible = false;
-      savePrefs();
-      renderModeGuide();
-      e.currentTarget.blur();
-    });
-  }
-
-  if (dom.guideExamplesBtn) {
-    dom.guideExamplesBtn.addEventListener('click', (e) => {
-      scrollToSection(dom.movementGuideSection);
-      e.currentTarget.blur();
-    });
-  }
-
-  if (dom.moreOptionsBtn) {
-    dom.moreOptionsBtn.addEventListener('click', (e) => {
-      state.moreOptionsOpen = !state.moreOptionsOpen;
-      renderStudioStripUI();
-      e.currentTarget.blur();
-    });
-  }
-
-  dom.backToStageBtn.addEventListener('click', (e) => {
-    scrollToSection(dom.deckTop);
-    e.currentTarget.blur();
-  });
-
+  // Filter Presets
   dom.filterNoFloorBtn.addEventListener('click', () => {
-    const activeBodyCenters = PROMPT_DB.bodyCenters.filter(
-      (b) => !state.excluded.bodyCenters.has(b)
-    );
-    if (activeBodyCenters.length > 1 || !activeBodyCenters.includes('Knees')) {
+    const activeBody = PROMPT_DB.bodyCenters.filter((b) => !state.excluded.bodyCenters.has(b));
+    if (activeBody.length > 1 || !activeBody.includes('Knees')) {
       state.excluded.bodyCenters.add('Knees');
     }
-
     const floorWc = 'Floor-bound (one point stays connected)';
     const activeSoloWcs = PROMPT_DB.wildcards.filter(
       (w) => w.scope === 'solo' && !state.excluded.wildcards.has(w.text)
@@ -2594,11 +2954,11 @@
     if (activeSoloWcs.length > 1 || !activeSoloWcs.some((w) => w.text === floorWc)) {
       state.excluded.wildcards.add(floorWc);
     }
-
     clearAllBags();
     savePrefs();
     renderFilterPanel();
     ensureCurrentNotExcluded();
+    syncAllControlsUI();
   });
 
   dom.filterEnableAllBtn.addEventListener('click', () => {
@@ -2606,30 +2966,10 @@
     clearAllBags();
     savePrefs();
     renderFilterPanel();
+    syncAllControlsUI();
   });
 
-  dom.durationBtns.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      setDurationMode(btn.dataset.duration);
-      e.currentTarget.blur();
-    });
-  });
-
-  dom.tapBpmBtn.addEventListener('click', (e) => {
-    handleTapBpm();
-    e.currentTarget.blur();
-  });
-
-  dom.audioToggleBtn.addEventListener('click', (e) => {
-    toggleAudio();
-    e.currentTarget.blur();
-  });
-
-  dom.playPauseBtn.addEventListener('click', (e) => {
-    setTimerRunning(!state.timerRunning);
-    e.currentTarget.blur();
-  });
-
+  // Locks & Stage Interactions
   dom.lockBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2640,8 +2980,7 @@
 
   dom.stage.addEventListener('click', (e) => {
     if (!state.prefs.tapStageEnabled && !state.mirrorMode) return;
-    if (e.target.closest('.lock-btn')) return;
-
+    if (e.target.closest('button')) return;
     if (AudioEngine) AudioEngine.ensureContext();
     primeSpeech();
     drawShift({ fromTimer: false });
@@ -2664,11 +3003,49 @@
     e.currentTarget.blur();
   });
 
+  // Welcome Gate Listeners
+  dom.welcomePathCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      state.welcomeChoice = card.dataset.welcomePath;
+      dom.welcomePathCards.forEach((c) => {
+        const selected = c === card;
+        c.classList.toggle('is-selected', selected);
+        c.setAttribute('aria-checked', String(selected));
+      });
+    });
+  });
+
+  dom.welcomeEnterBtn.addEventListener('click', () => enterFromWelcome());
+
+  // Session Complete Overlay Listeners
+  dom.completeExportBtn.addEventListener('click', () => exportPromptCardPng());
+  dom.completeAgainBtn.addEventListener('click', () => {
+    dom.completeOverlay.hidden = true;
+    startElementalArc();
+  });
+  dom.completeFusionBtn.addEventListener('click', () => {
+    dom.completeOverlay.hidden = true;
+    setMode('fusion');
+  });
+
+  // Safe Keyboard Shortcuts
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && state.mirrorMode) {
-      setMirrorMode(false);
+    if (e.code === 'Escape') {
+      if (!dom.feelPeekBackdrop.hidden) {
+        closeFeelPeek();
+        return;
+      }
+      if (!dom.studioDrawer.hidden) {
+        closeStudioDrawer();
+        return;
+      }
+      closeAllPopovers();
+      if (state.mirrorMode) setMirrorMode(false);
       return;
     }
+
+    if (dom.appShell.dataset.welcome === 'open') return;
+    if (!dom.studioDrawer.hidden || !dom.feelPeekBackdrop.hidden || !dom.completeOverlay.hidden) return;
 
     const activeEl = document.activeElement;
     const tag = activeEl?.tagName;
@@ -2687,23 +3064,25 @@
   });
 
   window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space') {
-      dom.drawBtn.classList.remove('is-pressed');
-    }
+    if (e.code === 'Space') dom.drawBtn.classList.remove('is-pressed');
   });
 
   window.addEventListener('blur', () => {
     dom.drawBtn.classList.remove('is-pressed');
   });
 
+  // --------------------------------------------------------------------------
+  // 19. Mandatory Exit Cutoff (Fleur de Dance Standard)
+  // --------------------------------------------------------------------------
   function stopAllMediaAndTimers() {
     cancelSpeech();
     setTimerRunning(false);
+    stopParticles();
     state.soundtrackEnabled = false;
     if (AudioEngine && typeof AudioEngine.stopAllAudio === 'function') {
       AudioEngine.stopAllAudio();
     }
-    renderStudioStripUI();
+    syncAllControlsUI();
     if (wakeLockSentinel) {
       try {
         wakeLockSentinel.release().catch(() => {});
@@ -2721,7 +3100,7 @@
   });
 
   // --------------------------------------------------------------------------
-  // 15. PWA Service Worker Registration
+  // 20. PWA Service Worker Registration
   // --------------------------------------------------------------------------
   if (
     'serviceWorker' in navigator &&
@@ -2735,7 +3114,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 16. Initial Draw on Load
+  // 21. Initialization
   // --------------------------------------------------------------------------
   function init() {
     try {
@@ -2746,30 +3125,50 @@
       dom.appShell.dataset.embedded = 'true';
     }
 
+    dom.appShell.dataset.depth = state.depth;
+    dom.appShell.dataset.welcome = state.welcomed ? 'closed' : 'open';
+
+    // Sync welcome selection highlight with initial depth
+    dom.welcomePathCards.forEach((c) => {
+      const selected = c.dataset.welcomePath === state.welcomeChoice;
+      c.classList.toggle('is-selected', selected);
+      c.setAttribute('aria-checked', String(selected));
+    });
+
     if (AudioEngine) {
       AudioEngine.setChimeEnabled(state.audioEnabled);
       AudioEngine.setCustomBpm(null);
       AudioEngine.setSoundtrackVolume(state.soundtrackVolume);
     }
 
-    state.current.element = dealFromBag('elements');
+    // Optional URL element lock for visual inspection (?element=Fire)
+    const forcedElIdx = urlElementParam
+      ? PROMPT_DB.elements.findIndex(
+          (e) => e.name.toLowerCase() === urlElementParam.toLowerCase()
+        )
+      : -1;
+
+    state.current.element = forcedElIdx >= 0 ? forcedElIdx : dealFromBag('elements');
     state.current.elementCueIdx = nextElementCueIdx(state.current.element);
     state.current.elementUpper = state.current.element;
     state.current.elementUpperCueIdx = state.current.elementCueIdx;
-    state.current.elementLower = state.current.elementUpper;
-    state.current.elementLowerCueIdx = state.current.elementUpperCueIdx;
+    state.current.elementLower = dealFromBag('elements', [], {
+      forbidIndices: [state.current.elementUpper]
+    });
+    state.current.elementLowerCueIdx = nextElementCueIdx(state.current.elementLower);
     state.current.bodyCenter = dealFromBag('bodyCenters');
     state.current.dynamic = dealFromBag('dynamics');
     state.current.dynamicCueIdx = nextDynamicCueIdx(state.current.dynamic);
     state.current.wildcard = dealFromBag('wildcards');
     state.current.connection = dealFromBag('connections');
 
-    renderStudioStripUI();
+    syncAllControlsUI();
     renderMovementGuide();
     renderSavedCombosList();
     renderFilterPanel();
     renderCards([]);
     renderTimerVisuals();
+    initParticles();
   }
 
   init();
