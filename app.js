@@ -130,6 +130,20 @@
       'Lower Back',
       'Full Body'
     ],
+    bodyCenterCues: {
+      'Ribs': 'Let your ribcage initiate every curve and redirect',
+      'Pelvis': 'Pour weight and direction straight from your center',
+      'Sternum': 'Lead the room from your breastbone and heart space',
+      'Shoulders': 'Speak through lifts, rolls, and soft releases',
+      'Wrists': 'Paint pathways through the air from your wrists first',
+      'Elbows': 'Carve space and steer turns from your elbows',
+      'Crown of Head': 'Suspend upward and let the top of your head steer',
+      'Knees': 'Soften, bend, and redirect levels through your knees',
+      'Ankles / Feet': 'Root, roll, and rebound from the floor up',
+      'Shoulder Blades': 'Glide your back wide—move from behind your heart',
+      'Lower Back': 'Breathe space into your lumbar and spiral gently',
+      'Full Body': 'Move as one connected wave from floor to fingertips'
+    },
     dynamics: [
       {
         name: 'Sustained',
@@ -323,8 +337,37 @@
   const savedPrefs = loadJson(STORAGE_KEY, {});
   const savedCombosInit = loadJson(SAVED_COMBOS_KEY, []);
 
+  const MODE_GUIDE_COPY = {
+    single: {
+      badge: 'SINGLE MODE • WHOLE-BODY',
+      title: 'Embody One Element, One Body Center & One Dynamic',
+      objective:
+        '<strong>🎯 Objective:</strong> Let the <strong>Element</strong> set your texture, initiate movement from the <strong>Body Center</strong>, and ride the <strong>Dynamic</strong> timing. Lock any card you love, or tap <strong>DRAW / SHIFT</strong> (Space) for a fresh spark.'
+    },
+    fusion: {
+      badge: 'FUSION MODE • UPPER / LOWER SPLIT',
+      title: 'Dance Two Opposing Elements Across Upper & Lower Body',
+      objective:
+        '<strong>🎯 Objective:</strong> Hold two contrasting energies at once (e.g., light Air above grounded Earth). Use the lock icons to keep one half steady while shifting the other.'
+    },
+    partner: {
+      badge: 'PARTNER MODE • OPPOSING ENERGIES',
+      title: 'Converse Through Contrasting Elements & Shared Connection',
+      objective:
+        '<strong>🎯 Objective:</strong> Partner A &amp; Partner B embody opposing Elements while honoring the shared <strong>Connection</strong> cue—feel how contrast creates effortless musical conversation.'
+    },
+    arc: {
+      badge: '5-MIN WARM-UP ARC • GUIDED FLOW',
+      title: 'Journey Earth → Water → Fire → Air → Aether (60s Each)',
+      objective:
+        '<strong>🎯 Objective:</strong> Stay in continuous motion for 5 minutes—each Element lasts 60 seconds while your Body Center and Dynamic refresh every 20 seconds automatically.'
+    }
+  };
+
   const state = {
     mode: 'single', // 'single' | 'fusion' | 'partner'
+    guideVisible: savedPrefs.guideVisible ?? true,
+    moreOptionsOpen: false,
     timerEnabled: false,
     timerRunning: false,
     durationMode: '30',
@@ -417,6 +460,7 @@
           audioEnabled: state.audioEnabled,
           soundtrackVolume: state.soundtrackVolume,
           bpm: state.bpm,
+          guideVisible: state.guideVisible,
           ...state.prefs,
           excluded: {
             elements: Array.from(state.excluded.elements),
@@ -474,7 +518,18 @@
     jumpFilterBtn: document.getElementById('jumpFilterBtn'),
     jumpExamplesBtn: document.getElementById('jumpExamplesBtn'),
     jumpGuideBtn: document.getElementById('jumpGuideBtn'),
-    controlHintBar: document.getElementById('controlHintBar'),
+    guideToggleBtn: document.getElementById('guideToggleBtn'),
+    modeGuideCard: document.getElementById('modeGuideCard'),
+    modeGuideBadge: document.getElementById('modeGuideBadge'),
+    modeGuideTitle: document.getElementById('modeGuideTitle'),
+    modeGuideObjective: document.getElementById('modeGuideObjective'),
+    guideExamplesBtn: document.getElementById('guideExamplesBtn'),
+    guideHideBtn: document.getElementById('guideHideBtn'),
+    moreOptionsBtn: document.getElementById('moreOptionsBtn'),
+    moreOptionsBadge: document.getElementById('moreOptionsBadge'),
+    moreOptionsArrow: document.getElementById('moreOptionsArrow'),
+    studioOptionsDrawer: document.getElementById('studioOptionsDrawer'),
+    stripVolWrap: document.getElementById('stripVolWrap'),
     savedCountBadge: document.getElementById('savedCountBadge'),
     excludedCountBadge: document.getElementById('excludedCountBadge'),
 
@@ -544,6 +599,7 @@
 
     bodyCenterCard: document.getElementById('bodyCenterCard'),
     bodyCenterValue: document.getElementById('bodyCenterValue'),
+    bodyCenterCue: document.getElementById('bodyCenterCue'),
 
     dynamicCard: document.getElementById('dynamicCard'),
     dynamicValue: document.getElementById('dynamicValue'),
@@ -1005,7 +1061,11 @@
       }
     }
 
-    dom.bodyCenterValue.textContent = PROMPT_DB.bodyCenters[state.current.bodyCenter];
+    const activeCenter = PROMPT_DB.bodyCenters[state.current.bodyCenter];
+    dom.bodyCenterValue.textContent = activeCenter;
+    if (dom.bodyCenterCue) {
+      dom.bodyCenterCue.textContent = PROMPT_DB.bodyCenterCues[activeCenter] || '';
+    }
     if (mutated.has('bodyCenter')) triggerMutationPulse(dom.bodyCenterCard);
 
     const activeDyn = PROMPT_DB.dynamics[state.current.dynamic];
@@ -1645,6 +1705,7 @@
     if (dom.mirrorArcLabel) {
       dom.mirrorArcLabel.hidden = !state.arc.active;
     }
+    renderModeGuide();
     if (!state.arc.active) return;
 
     const el = PROMPT_DB.elements[state.arc.elementIndex];
@@ -1800,6 +1861,7 @@
     dom.modeFusionBtn.setAttribute('aria-pressed', String(state.mode === 'fusion'));
     dom.modePartnerBtn.classList.toggle('is-active', state.mode === 'partner');
     dom.modePartnerBtn.setAttribute('aria-pressed', String(state.mode === 'partner'));
+    renderModeGuide();
   }
 
   function setMode(newMode) {
@@ -1999,9 +2061,23 @@
     }
   });
 
+  function renderModeGuide() {
+    if (!dom.modeGuideCard) return;
+    const key = state.arc.active ? 'arc' : state.mode;
+    const copy = MODE_GUIDE_COPY[key] || MODE_GUIDE_COPY.single;
+    dom.modeGuideCard.hidden = !state.guideVisible;
+    if (dom.guideToggleBtn) {
+      dom.guideToggleBtn.setAttribute('aria-pressed', String(state.guideVisible));
+    }
+    if (dom.modeGuideBadge) dom.modeGuideBadge.textContent = copy.badge;
+    if (dom.modeGuideTitle) dom.modeGuideTitle.textContent = copy.title;
+    if (dom.modeGuideObjective) dom.modeGuideObjective.innerHTML = copy.objective;
+  }
+
   function renderStudioStripUI() {
     dom.soundtrackToggleBtn.setAttribute('aria-pressed', String(state.soundtrackEnabled));
     dom.soundtrackToggleBtn.classList.toggle('is-active', state.soundtrackEnabled);
+    if (dom.stripVolWrap) dom.stripVolWrap.hidden = !state.soundtrackEnabled;
     dom.soundtrackVolumeSlider.value = String(Math.round(state.soundtrackVolume * 100));
     dom.soundtrackVolumeValue.textContent = `${Math.round(state.soundtrackVolume * 100)}%`;
 
@@ -2028,6 +2104,24 @@
     dom.wildcardScopeBtn.classList.toggle('is-active', isAll);
     dom.wildcardScopeLabel.textContent = isAll ? 'Deck: All' : 'Deck: Solo';
 
+    // Update More Options drawer + subtle active count badge
+    if (dom.studioOptionsDrawer) dom.studioOptionsDrawer.hidden = !state.moreOptionsOpen;
+    if (dom.moreOptionsBtn) {
+      dom.moreOptionsBtn.setAttribute('aria-expanded', String(state.moreOptionsOpen));
+      dom.moreOptionsBtn.classList.toggle('is-active', state.moreOptionsOpen);
+    }
+    if (dom.moreOptionsArrow) dom.moreOptionsArrow.textContent = state.moreOptionsOpen ? '▴' : '▾';
+    if (dom.moreOptionsBadge) {
+      let activeCustom = 0;
+      if (state.prefs.evolveMode) activeCustom++;
+      if (!state.prefs.warningEnabled) activeCustom++;
+      if (!state.prefs.tapStageEnabled) activeCustom++;
+      if (!state.prefs.partnerConnectionEnabled) activeCustom++;
+      if (isAll) activeCustom++;
+      dom.moreOptionsBadge.textContent = String(activeCustom);
+      dom.moreOptionsBadge.hidden = activeCustom === 0;
+    }
+
     dom.audioToggleBtn.setAttribute('aria-pressed', String(state.audioEnabled));
     dom.audioToggleBtn.classList.toggle('is-active', state.audioEnabled);
     dom.audioStateLabel.textContent = state.audioEnabled ? 'Chime' : 'Muted';
@@ -2038,6 +2132,8 @@
     if (!speechSupported) {
       dom.voiceToggleBtn.disabled = true;
     }
+
+    renderModeGuide();
   }
 
   // --------------------------------------------------------------------------
@@ -2445,29 +2541,38 @@
     e.currentTarget.blur();
   });
 
-  // Live 1-line button hint updater on hover, focus, or click
-  function showControlHint(helpText) {
-    if (!dom.controlHintBar || !helpText) return;
-    const sepIdx = helpText.indexOf(' — ') !== -1 ? helpText.indexOf(' — ') : helpText.indexOf(': ');
-    const sepLen = helpText.indexOf(' — ') !== -1 ? 3 : 2;
-    if (sepIdx > 0) {
-      const label = helpText.slice(0, sepIdx);
-      const desc = helpText.slice(sepIdx + sepLen);
-      dom.controlHintBar.innerHTML = '';
-      const strong = document.createElement('strong');
-      strong.textContent = `${label}: `;
-      dom.controlHintBar.append(strong, document.createTextNode(desc));
-    } else {
-      dom.controlHintBar.textContent = helpText;
-    }
+  if (dom.guideToggleBtn) {
+    dom.guideToggleBtn.addEventListener('click', (e) => {
+      state.guideVisible = !state.guideVisible;
+      savePrefs();
+      renderModeGuide();
+      e.currentTarget.blur();
+    });
   }
 
-  document.querySelectorAll('[data-help]').forEach((el) => {
-    const text = el.dataset.help;
-    el.addEventListener('mouseenter', () => showControlHint(text));
-    el.addEventListener('focus', () => showControlHint(text));
-    el.addEventListener('click', () => showControlHint(text));
-  });
+  if (dom.guideHideBtn) {
+    dom.guideHideBtn.addEventListener('click', (e) => {
+      state.guideVisible = false;
+      savePrefs();
+      renderModeGuide();
+      e.currentTarget.blur();
+    });
+  }
+
+  if (dom.guideExamplesBtn) {
+    dom.guideExamplesBtn.addEventListener('click', (e) => {
+      scrollToSection(dom.movementGuideSection);
+      e.currentTarget.blur();
+    });
+  }
+
+  if (dom.moreOptionsBtn) {
+    dom.moreOptionsBtn.addEventListener('click', (e) => {
+      state.moreOptionsOpen = !state.moreOptionsOpen;
+      renderStudioStripUI();
+      e.currentTarget.blur();
+    });
+  }
 
   dom.backToStageBtn.addEventListener('click', (e) => {
     scrollToSection(dom.deckTop);
