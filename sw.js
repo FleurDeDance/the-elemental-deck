@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elemental-deck-v20';
+const CACHE_NAME = 'elemental-deck-v21';
 const CORE_ASSETS = [
   './',
   './index.html',

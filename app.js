@@ -660,6 +660,8 @@
     welcomeOverlay: document.getElementById('welcomeOverlay'),
     welcomePathCards: Array.from(document.querySelectorAll('[data-welcome-path]')),
     welcomeEnterBtn: document.getElementById('welcomeEnterBtn'),
+    welcomeFusionQuickBtn: document.getElementById('welcomeFusionQuickBtn'),
+    welcomeEvolveQuickBtn: document.getElementById('welcomeEvolveQuickBtn'),
     welcomeAmbienceCheck: document.getElementById('welcomeAmbienceCheck'),
 
     completeOverlay: document.getElementById('completeOverlay'),
@@ -1044,6 +1046,13 @@
 
   async function syncWakeLock() {
     if (!('wakeLock' in navigator) || wakeLockBlocked) return;
+    try {
+      const policy = document.permissionsPolicy || document.featurePolicy;
+      if (policy && typeof policy.allowsFeature === 'function' && !policy.allowsFeature('screen-wake-lock')) {
+        wakeLockBlocked = true;
+        return;
+      }
+    } catch (_) {}
     const shouldStayAwake =
       document.visibilityState === 'visible' &&
       ((state.timerEnabled && state.timerRunning) || state.mirrorMode || state.soundtrackEnabled);
@@ -2775,10 +2784,14 @@
   // --------------------------------------------------------------------------
   // 18. Event Listeners
   // --------------------------------------------------------------------------
-  dom.brandHomeBtn.addEventListener('click', (e) => {
+  const returnToStart = (e) => {
+    stopAllMediaAndTimers();
     openWelcomeGate();
-    e.currentTarget.blur();
-  });
+    if (e && e.currentTarget) e.currentTarget.blur();
+  };
+  dom.brandHomeBtn.addEventListener('click', returnToStart);
+  const backStartBtn = document.getElementById('backStartBtn');
+  if (backStartBtn) backStartBtn.addEventListener('click', returnToStart);
 
   dom.modeMenuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -3016,6 +3029,45 @@
   });
 
   dom.welcomeEnterBtn.addEventListener('click', () => enterFromWelcome());
+
+  if (dom.welcomeFusionQuickBtn) {
+    dom.welcomeFusionQuickBtn.addEventListener('click', () => {
+      if (AudioEngine) AudioEngine.ensureContext();
+      state.welcomed = true;
+      dom.appShell.dataset.welcome = 'closed';
+      setDepth('trio');
+      setMode('fusion');
+      savePrefs();
+      if (dom.welcomeAmbienceCheck && dom.welcomeAmbienceCheck.checked) {
+        setSoundtrackEnabled(true);
+      }
+      if (AudioEngine) {
+        const [primaryEl] = getActiveElementNames();
+        AudioEngine.playElementChime(primaryEl, 0.72);
+      }
+    });
+  }
+
+  if (dom.welcomeEvolveQuickBtn) {
+    dom.welcomeEvolveQuickBtn.addEventListener('click', () => {
+      if (AudioEngine) AudioEngine.ensureContext();
+      state.welcomed = true;
+      dom.appShell.dataset.welcome = 'closed';
+      setDepth('trio');
+      setMode('single');
+      state.prefs.evolveMode = true;
+      state.bags.evolveSlots = [];
+      syncAllControlsUI();
+      savePrefs();
+      if (dom.welcomeAmbienceCheck && dom.welcomeAmbienceCheck.checked) {
+        setSoundtrackEnabled(true);
+      }
+      if (AudioEngine) {
+        const [primaryEl] = getActiveElementNames();
+        AudioEngine.playElementChime(primaryEl, 0.72);
+      }
+    });
+  }
 
   // Session Complete Overlay Listeners
   dom.completeExportBtn.addEventListener('click', () => exportPromptCardPng());
